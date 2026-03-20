@@ -17,12 +17,12 @@
   the iteration process.
 -->
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]  
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]  
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]  
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]  
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]  
+**Language/Version**: C# / .NET (latest LTS) for backend; React (latest stable) for frontend  
+**Primary Dependencies**: ASP.NET Core, Entity Framework Core, xUnit (backend); React, SCSS (frontend)  
+**Storage**: PostgreSQL (primary); MongoDB integration path kept open  
+**Testing**: xUnit + NSubstitute — backend only (no frontend tests per Constitution Principle III)  
+**Target Platform**: [e.g., Linux server + browser or NEEDS CLARIFICATION]
+**Project Type**: Full-stack web application (ASP.NET Core API + React SPA)  
 **Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]  
 **Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]  
 **Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
@@ -31,7 +31,22 @@
 
 *GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
 
-[Gates determined based on constitution file]
+- [ ] **I. Stack Consistency** — Feature uses only React + SCSS (frontend) and ASP.NET Core +
+  EF Core + PostgreSQL (backend); no unapproved new libraries introduced
+- [ ] **II. Layered Architecture** — Backend split into Domain / Application / Infrastructure / API
+  projects; dependency direction flows inward only
+- [ ] **III. Backend-Only Tests** — Test tasks created for backend (unit + integration);
+  no frontend test tasks present
+- [ ] **IV. Clean Code** — No God-objects, magic values, or dead code planned; methods scoped
+  to single responsibility
+- [ ] **V. DB Abstraction** — Repository interfaces defined in Domain; EF Core types confined
+  to Infrastructure; MongoDB integration path left open
+- [ ] **VI. Calibrated UX & Design System** — UX is polished but not over-engineered; all
+  colours reference SCSS design tokens (`$color-primary`, `$color-secondary`, etc.);
+  page uses layered warm style; cards use `$color-surface` with soft shadow; no
+  unapproved third-party UI libraries
+- [ ] **VII. Dependency Discipline** — All new packages justified and version-pinned via
+  Central Package Management
 
 ## Project Structure
 

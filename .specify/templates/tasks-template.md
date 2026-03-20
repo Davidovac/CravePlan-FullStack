@@ -8,7 +8,9 @@ description: "Task list template for feature implementation"
 **Input**: Design documents from `/specs/[###-feature-name]/`
 **Prerequisites**: plan.md (required), spec.md (required for user stories), research.md, data-model.md, contracts/
 
-**Tests**: The examples below include test tasks. Tests are OPTIONAL - only include them if explicitly requested in the feature specification.
+**Tests**: Automated tests MUST be written for backend only (see Constitution Principle III).
+Frontend test tasks MUST NOT be created. Backend test tasks (unit + integration) MUST be
+included whenever backend functionality is implemented — they are not optional for backend work.
 
 **Organization**: Tasks are grouped by user story to enable independent implementation and testing of each story.
 
@@ -79,12 +81,10 @@ Examples of foundational tasks (adjust based on your project):
 
 **Independent Test**: [How to verify this story works on its own]
 
-### Tests for User Story 1 (OPTIONAL - only if tests requested) ⚠️
+### Backend Tests for User Story 1 (REQUIRED for all backend work)
 
-> **NOTE: Write these tests FIRST, ensure they FAIL before implementation**
-
-- [ ] T010 [P] [US1] Contract test for [endpoint] in tests/contract/test_[name].py
-- [ ] T011 [P] [US1] Integration test for [user journey] in tests/integration/test_[name].py
+- [ ] T010 [P] [US1] Unit tests for [Domain/Application logic] in [ProjectName].Tests/Unit/
+- [ ] T011 [P] [US1] Integration test for [API endpoint / repository] in [ProjectName].Api.Tests/
 
 ### Implementation for User Story 1
 
@@ -105,10 +105,10 @@ Examples of foundational tasks (adjust based on your project):
 
 **Independent Test**: [How to verify this story works on its own]
 
-### Tests for User Story 2 (OPTIONAL - only if tests requested) ⚠️
+### Backend Tests for User Story 2 (REQUIRED for all backend work)
 
-- [ ] T018 [P] [US2] Contract test for [endpoint] in tests/contract/test_[name].py
-- [ ] T019 [P] [US2] Integration test for [user journey] in tests/integration/test_[name].py
+- [ ] T018 [P] [US2] Unit tests for [Domain/Application logic] in [ProjectName].Tests/Unit/
+- [ ] T019 [P] [US2] Integration test for [API endpoint / repository] in [ProjectName].Api.Tests/
 
 ### Implementation for User Story 2
 
@@ -127,10 +127,10 @@ Examples of foundational tasks (adjust based on your project):
 
 **Independent Test**: [How to verify this story works on its own]
 
-### Tests for User Story 3 (OPTIONAL - only if tests requested) ⚠️
+### Backend Tests for User Story 3 (REQUIRED for all backend work)
 
-- [ ] T024 [P] [US3] Contract test for [endpoint] in tests/contract/test_[name].py
-- [ ] T025 [P] [US3] Integration test for [user journey] in tests/integration/test_[name].py
+- [ ] T024 [P] [US3] Unit tests for [Domain/Application logic] in [ProjectName].Tests/Unit/
+- [ ] T025 [P] [US3] Integration test for [API endpoint / repository] in [ProjectName].Api.Tests/
 
 ### Implementation for User Story 3
 
@@ -153,7 +153,7 @@ Examples of foundational tasks (adjust based on your project):
 - [ ] TXXX [P] Documentation updates in docs/
 - [ ] TXXX Code cleanup and refactoring
 - [ ] TXXX Performance optimization across all stories
-- [ ] TXXX [P] Additional unit tests (if requested) in tests/unit/
+- [ ] TXXX [P] Additional backend unit/integration tests in [ProjectName].Tests/
 - [ ] TXXX Security hardening
 - [ ] TXXX Run quickstart.md validation
 

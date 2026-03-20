@@ -1,0 +1,48 @@
+@use "./reset";
+
+:root {
+  --header-height: 64px;
+  color: $color-text;
+  background: $color-background;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  line-height: 1.5;
+  font-weight: 400;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  min-width: 320px;
+  background:
+    radial-gradient(circle at top left, rgba(228, 87, 46, 0.1), transparent 35%),
+    radial-gradient(circle at top right, rgba(107, 142, 35, 0.08), transparent 30%),
+    $color-background;
+  color: $color-text;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.35), transparent 25%, rgba(31, 31, 31, 0.04));
+}
+
+button,
+a,
+input {
+  transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible {
+  outline: 2px solid $color-primary;
+  outline-offset: 3px;
+}
+
+main {
+  isolation: isolate;
+}

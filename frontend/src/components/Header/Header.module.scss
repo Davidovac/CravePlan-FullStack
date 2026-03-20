@@ -1,0 +1,218 @@
+.header {
+  position: fixed;
+  inset: 0 0 auto;
+  height: var(--header-height);
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0 1.25rem;
+  background: rgba(31, 31, 31, 0.88);
+  backdrop-filter: blur(16px);
+  color: $color-surface;
+  box-shadow: 0 12px 30px rgba(31, 31, 31, 0.12);
+}
+
+.brandCluster {
+  display: flex;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.brandMark {
+  width: 0.85rem;
+  height: 0.85rem;
+  border-radius: 999px;
+  background: radial-gradient(circle at 35% 35%, rgba(255, 255, 255, 0.92), $color-primary 62%, $color-accent 100%);
+  box-shadow: 0 0 0 6px rgba(228, 87, 46, 0.15);
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.navLink {
+  padding: 0.45rem 0.7rem;
+  border-radius: 999px;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.navLink:hover {
+  color: $color-surface;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.utilityArea {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.utilityButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  color: $color-surface;
+  cursor: pointer;
+}
+
+.utilityButton:hover,
+.utilityButton:focus-visible {
+  transform: translateY(-1px);
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.loginLink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.25rem;
+  padding: 0.45rem 0.95rem;
+  border-radius: 999px;
+  background: $color-primary;
+  color: $color-surface;
+  font-weight: 600;
+  box-shadow: $shadow-card;
+}
+
+.loginLink:hover,
+.loginLink:focus-visible {
+  transform: translateY(-1px);
+  background: color-mix(in srgb, $color-primary 85%, $color-accent);
+}
+
+.hamburgerButton {
+  display: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  color: $color-surface;
+  cursor: pointer;
+}
+
+.hamburgerLines,
+.hamburgerLines::before,
+.hamburgerLines::after {
+  display: block;
+  width: 1rem;
+  height: 2px;
+  border-radius: 999px;
+  background: currentColor;
+  content: "";
+  transition: transform 160ms ease, opacity 160ms ease;
+}
+
+.hamburgerLines::before {
+  transform: translateY(-5px);
+}
+
+.hamburgerLines::after {
+  transform: translateY(3px);
+}
+
+.hamburgerActive .hamburgerLines {
+  transform: rotate(45deg);
+}
+
+.hamburgerActive .hamburgerLines::before {
+  transform: rotate(90deg);
+}
+
+.hamburgerActive .hamburgerLines::after {
+  opacity: 0;
+}
+
+.mobileOverlay {
+  position: fixed;
+  inset: var(--header-height) 0 0;
+  background: rgba(31, 31, 31, 0.35);
+  backdrop-filter: blur(6px);
+}
+
+.navDrawer {
+  position: fixed;
+  top: calc(var(--header-height) + 0.4rem);
+  right: 1rem;
+  width: min(20rem, calc(100vw - 2rem));
+  padding: 1rem;
+  border-radius: $radius-card;
+  background: rgba(255, 255, 255, 0.95);
+  color: $color-text;
+  box-shadow: $shadow-soft;
+}
+
+.drawerLinks,
+.drawerControls {
+  display: grid;
+  gap: 0.55rem;
+}
+
+.drawerDivider {
+  height: 1px;
+  margin: 0.9rem 0;
+  background: rgba(42, 42, 42, 0.1);
+}
+
+.drawerLink,
+.drawerUtility,
+.drawerLogin {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.85rem 0.95rem;
+  border: 1px solid transparent;
+  border-radius: 18px;
+  background: rgba(244, 241, 238, 0.85);
+  color: $color-text;
+}
+
+.drawerLogin {
+  background: rgba(228, 87, 46, 0.12);
+  color: $color-primary;
+  font-weight: 700;
+}
+
+.hiddenMobile {
+  display: flex;
+}
+
+@media (max-width: 768px) {
+  .header {
+    padding-inline: 1rem;
+  }
+
+  .nav,
+  .utilityArea {
+    display: none;
+  }
+
+  .hiddenMobile {
+    display: none;
+  }
+
+  .hamburgerButton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+}

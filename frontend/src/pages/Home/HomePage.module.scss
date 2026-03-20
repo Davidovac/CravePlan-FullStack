@@ -1,0 +1,111 @@
+.page {
+  padding-top: var(--header-height);
+}
+
+.heroSection {
+  position: relative;
+  min-height: calc(100dvh - var(--header-height));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 2rem 1.25rem 3rem;
+  background: $color-background;
+}
+
+.heroSection::before {
+  content: "";
+  position: absolute;
+  inset: -2rem;
+  z-index: -2;
+  // If the hero image is unavailable, the base .heroSection background remains readable.
+  background-image: url("/images/hero-food.jpg");
+  background-size: cover;
+  background-position: center;
+  filter: blur(10px);
+  transform: scale(1.08);
+}
+
+.heroSection::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(135deg, rgba(244, 241, 238, 0.82), rgba(244, 241, 238, 0.45)),
+    radial-gradient(circle at center, rgba(228, 87, 46, 0.16), transparent 55%);
+}
+
+.heroContent {
+  width: min(60rem, 100%);
+  display: grid;
+  gap: 1.4rem;
+  justify-items: center;
+  text-align: center;
+}
+
+.kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 0.85rem;
+  border-radius: $radius-pill;
+  background: rgba(255, 255, 255, 0.76);
+  color: $color-secondary;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-size: 0.8rem;
+}
+
+.heroTitle {
+  max-width: 12ch;
+  color: $color-secondary;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(3rem, 8vw, 5.4rem);
+  line-height: 0.95;
+}
+
+.heroCopy {
+  max-width: 36rem;
+  color: rgba(42, 42, 42, 0.82);
+  font-size: clamp(1rem, 2.2vw, 1.2rem);
+}
+
+.searchShell {
+  display: grid;
+  width: 100%;
+  justify-items: center;
+}
+
+.section2 {
+  min-height: 100px;
+}
+
+@media (max-width: 768px) {
+  .heroSection {
+    padding-inline: 1rem;
+    align-items: end;
+    padding-bottom: 2.25rem;
+  }
+
+  .heroContent {
+    gap: 1rem;
+  }
+
+  .heroTitle {
+    max-width: 9ch;
+    font-size: clamp(2.6rem, 13vw, 4rem);
+  }
+}
+
+@media (min-width: 769px) and (max-width: 1024px) {
+  .heroContent {
+    max-width: 52rem;
+  }
+}
+
+@media (min-width: 1025px) {
+  .heroSection {
+    padding-top: 3rem;
+  }
+}
