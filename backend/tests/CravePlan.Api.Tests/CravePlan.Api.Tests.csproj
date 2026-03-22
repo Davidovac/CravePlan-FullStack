@@ -9,7 +9,10 @@
 
   <ItemGroup>
     <PackageReference Include="coverlet.collector" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="NSubstitute" />
+    <PackageReference Include="NSubstitute.Analyzers.CSharp" />
     <PackageReference Include="xunit" />
     <PackageReference Include="xunit.runner.visualstudio" />
   </ItemGroup>
@@ -20,6 +23,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\CravePlan.Api\CravePlan.Api.csproj" />
+    <ProjectReference Include="..\..\src\CravePlan.Application\CravePlan.Application.csproj" />
+    <ProjectReference Include="..\..\src\CravePlan.Infrastructure\CravePlan.Infrastructure.csproj" />
   </ItemGroup>
 
 </Project>

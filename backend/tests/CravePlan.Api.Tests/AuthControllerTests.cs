@@ -1,0 +1,172 @@
+using System.Net;
+using System.Net.Http.Json;
+using CravePlan.Application.DTOs.Auth;
+using CravePlan.Application.Interfaces;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using NSubstitute;
+
+namespace CravePlan.Api.Tests;
+
+public sealed class AuthControllerTests
+{
+    [Fact]
+    public async Task Register_WithValidPayload_ReturnsOkAndSetsCookie()
+    {
+        var authService = Substitute.For<IAuthService>();
+        authService.RegisterAsync(Arg.Any<RegisterRequestDto>()).Returns(new AuthResultDto
+        {
+            Success = true,
+            UserId = "user-1",
+            Email = "jane@example.com",
+            Role = "Customer",
+            Token = "jwt-token",
+        });
+
+        await using var factory = CreateFactory(services =>
+        {
+            services.RemoveAll<IAuthService>();
+            services.AddSingleton(authService);
+        });
+        using var client = factory.CreateHttpsClient();
+
+        var response = await client.PostAsJsonAsync("/api/auth/register", new
+        {
+            email = "jane@example.com",
+            password = "SecurePass1!",
+            confirmPassword = "SecurePass1!",
+        });
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Contains(response.Headers.GetValues("Set-Cookie"), value => value.Contains("accessToken=jwt-token", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task Register_WithPasswordMismatch_ReturnsBadRequest()
+    {
+        var authService = Substitute.For<IAuthService>();
+        authService.RegisterAsync(Arg.Is<RegisterRequestDto>(dto => dto.Password != dto.ConfirmPassword)).Returns(new AuthResultDto
+        {
+            Success = false,
+            Errors = ["Passwords do not match."],
+        });
+
+        await using var factory = CreateFactory(services =>
+        {
+            services.RemoveAll<IAuthService>();
+            services.AddSingleton(authService);
+        });
+        using var client = factory.CreateHttpsClient();
+
+        var response = await client.PostAsJsonAsync("/api/auth/register", new
+        {
+            email = "jane@example.com",
+            password = "SecurePass1!",
+            confirmPassword = "OtherPass1!",
+        });
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Register_WithEmptyFields_ReturnsUnprocessableEntity()
+    {
+        var authService = Substitute.For<IAuthService>();
+
+        await using var factory = CreateFactory(services =>
+        {
+            services.RemoveAll<IAuthService>();
+            services.AddSingleton(authService);
+        });
+        using var client = factory.CreateHttpsClient();
+
+        var response = await client.PostAsJsonAsync("/api/auth/register", new
+        {
+            email = "",
+            password = "",
+            confirmPassword = "",
+        });
+
+        Assert.Equal((HttpStatusCode)422, response.StatusCode);
+        await authService.DidNotReceiveWithAnyArgs().RegisterAsync(default!);
+    }
+
+    [Fact]
+    public async Task Login_WithValidCredentials_ReturnsOkAndSetsCookie()
+    {
+        var authService = Substitute.For<IAuthService>();
+        authService.LoginAsync(Arg.Any<LoginRequestDto>()).Returns(new AuthResultDto
+        {
+            Success = true,
+            UserId = "user-1",
+            Email = "jane@example.com",
+            Role = "Customer",
+            Token = "jwt-token",
+        });
+
+        await using var factory = CreateFactory(services =>
+        {
+            services.RemoveAll<IAuthService>();
+            services.AddSingleton(authService);
+        });
+        using var client = factory.CreateHttpsClient();
+
+        var response = await client.PostAsJsonAsync("/api/auth/login", new
+        {
+            email = "jane@example.com",
+            password = "SecurePass1!",
+        });
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Contains(response.Headers.GetValues("Set-Cookie"), value => value.Contains("accessToken=jwt-token", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task Login_WithInvalidCredentials_ReturnsUnauthorized()
+    {
+        var authService = Substitute.For<IAuthService>();
+        authService.LoginAsync(Arg.Any<LoginRequestDto>()).Returns(new AuthResultDto
+        {
+            Success = false,
+            Errors = ["Invalid email or password."],
+        });
+
+        await using var factory = CreateFactory(services =>
+        {
+            services.RemoveAll<IAuthService>();
+            services.AddSingleton(authService);
+        });
+        using var client = factory.CreateHttpsClient();
+
+        var response = await client.PostAsJsonAsync("/api/auth/login", new
+        {
+            email = "jane@example.com",
+            password = "bad-password",
+        });
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Logout_ClearsCookie()
+    {
+        var authService = Substitute.For<IAuthService>();
+
+        await using var factory = CreateFactory(services =>
+        {
+            services.RemoveAll<IAuthService>();
+            services.AddSingleton(authService);
+        });
+        using var client = factory.CreateHttpsClient();
+
+        var response = await client.PostAsync("/api/auth/logout", content: null);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Contains(response.Headers.GetValues("Set-Cookie"), value => value.Contains("accessToken=", StringComparison.Ordinal));
+    }
+
+    private static TestWebApplicationFactory CreateFactory(Action<IServiceCollection> configureServices)
+    {
+        return new TestWebApplicationFactory(configureServices);
+    }
+}
