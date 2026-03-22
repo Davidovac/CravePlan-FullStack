@@ -143,6 +143,7 @@
 .mobileOverlay {
   position: fixed;
   inset: var(--header-height) 0 0;
+  z-index: 90;
   background: rgba(31, 31, 31, 0.35);
   backdrop-filter: blur(6px);
 }
@@ -151,6 +152,7 @@
   position: fixed;
   top: calc(var(--header-height) + 0.4rem);
   right: 1rem;
+  z-index: 95;
   width: min(20rem, calc(100vw - 2rem));
   padding: 1rem;
   border-radius: $radius-card;

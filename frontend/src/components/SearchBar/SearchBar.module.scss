@@ -1,23 +1,26 @@
 .wrapper {
   display: flex;
   align-items: center;
+  gap: 0.75rem;
   width: min(44rem, calc(100vw - 2.5rem));
   padding: 0.4rem;
+  overflow: hidden;
   border: 1px solid rgba(255, 255, 255, 0.55);
   border-radius: $radius-pill;
   background: rgba(255, 255, 255, 0.88);
   box-shadow: $shadow-soft;
   backdrop-filter: blur(12px);
+  transition: box-shadow 160ms ease, border-color 160ms ease;
 }
 
 .input {
   flex: 1;
   min-width: 0;
-  border: none;
   background: transparent;
   color: $color-text;
-  padding: 1rem 1.1rem 1rem 1.3rem;
+  padding: 1rem 1.1rem 0.8rem 1rem;
   font-size: clamp(1rem, 2vw, 1.15rem);
+  border: none;
   outline: none;
 }
 
@@ -46,8 +49,23 @@
 }
 
 .wrapper:focus-within {
-  outline: 2px solid rgba(228, 87, 46, 0.35);
-  outline-offset: 4px;
+  outline: none;
+  /* keep the pill shape but hide the physical border so only the glow is visible */
+  border-color: transparent;
+  box-shadow: $shadow-soft, 0 0 0 3px rgba(228, 87, 46, 0.28);
+}
+
+/* Remove native outlines on the inner controls so the wrapper's glow is the single focus indicator */
+.input:focus,
+.input:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.submitButton:focus,
+.submitButton:focus-visible {
+  outline: none;
+  box-shadow: none;
 }
 
 .submitText {
