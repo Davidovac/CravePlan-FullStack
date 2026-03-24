@@ -32,7 +32,7 @@ export default function HomePage() {
 
   return (
     <div className={styles.page}>
-      <Header navLinks={navLinks} utilityControls={utilityControls} loginHref="/login" />
+      <Header navLinks={navLinks} utilityControls={utilityControls} />
 
       <main>
         <section className={styles.heroSection}>

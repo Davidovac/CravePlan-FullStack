@@ -11,7 +11,13 @@ public sealed class AuthServiceTests
 {
     private readonly ICustomerRepository _customerRepository = Substitute.For<ICustomerRepository>();
     private readonly ITokenService _tokenService = Substitute.For<ITokenService>();
+    private readonly IUnitOfWork _unitOfWork = Substitute.For<IUnitOfWork>();
     private readonly IUserService _userService = Substitute.For<IUserService>();
+
+    public AuthServiceTests()
+    {
+        _unitOfWork.Customers.Returns(_customerRepository);
+    }
 
     [Fact]
     public async Task RegisterAsync_WithValidPayload_AssignsCustomerRoleAndCreatesCustomer()
@@ -35,7 +41,8 @@ public sealed class AuthServiceTests
         Assert.Equal(RoleNames.Customer, result.Role);
         Assert.Equal("jwt-token", result.Token);
         await _userService.Received(1).AssignRoleAsync("user-1", RoleNames.Customer);
-        await _customerRepository.Received(1).AddAsync(Arg.Is<Customer>(customer => customer.UserId == "user-1"));
+        await _unitOfWork.Customers.Received(1).AddAsync(Arg.Is<Customer>(customer => customer.UserId == "user-1"));
+        await _unitOfWork.Received(1).CommitAsync();
     }
 
     [Fact]
@@ -71,7 +78,7 @@ public sealed class AuthServiceTests
 
         Assert.False(result.Success);
         Assert.Contains("Email is already in use.", result.Errors ?? []);
-        await _customerRepository.DidNotReceiveWithAnyArgs().AddAsync(default!);
+        await _unitOfWork.Customers.DidNotReceiveWithAnyArgs().AddAsync(default!);
     }
 
     [Fact]
@@ -112,6 +119,6 @@ public sealed class AuthServiceTests
 
     private AuthService CreateService()
     {
-        return new AuthService(_userService, _tokenService, _customerRepository);
+        return new AuthService(_userService, _tokenService, _unitOfWork);
     }
 }

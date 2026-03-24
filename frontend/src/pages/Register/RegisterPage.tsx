@@ -1,5 +1,7 @@
 import { FormEvent, useState } from "react";
 import { Link, useNavigate } from "react-router";
+import { useAuth } from "@/contexts/AuthContext";
+import { useToast } from "@/contexts/ToastContext";
 import { registerUser } from "@/services/authService";
 import styles from "./RegisterPage.module.scss";
 
@@ -19,6 +21,8 @@ function getErrorMessage(error: unknown) {
 
 export default function RegisterPage() {
   const navigate = useNavigate();
+  const { setUser } = useAuth();
+  const { addToast } = useToast();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -31,17 +35,21 @@ export default function RegisterPage() {
 
     if (password !== confirmPassword) {
       setErrorMessage("Passwords do not match.");
+      addToast("error", "Passwords do not match.");
       return;
     }
 
     setIsSubmitting(true);
 
     try {
-      await registerUser({ email, password, confirmPassword });
-      alert("Account created successfully! You can now log in.");
+      const session = await registerUser({ email, password, confirmPassword });
+      setUser(session);
+      addToast("success", "Account created! You can now sign in.");
       void navigate("/login");
     } catch (error) {
-      setErrorMessage(getErrorMessage(error));
+      const message = getErrorMessage(error);
+      setErrorMessage(message);
+      addToast("error", message);
     } finally {
       setIsSubmitting(false);
     }

@@ -10,14 +10,20 @@ namespace CravePlan.Application.Tests;
 public sealed class CustomerServiceTests
 {
     private readonly ICustomerRepository _customerRepository = Substitute.For<ICustomerRepository>();
+    private readonly IUnitOfWork _unitOfWork = Substitute.For<IUnitOfWork>();
     private readonly IUserService _userService = Substitute.For<IUserService>();
+
+    public CustomerServiceTests()
+    {
+        _unitOfWork.Customers.Returns(_customerRepository);
+    }
 
     [Fact]
     public async Task GetAllAsync_ReturnsMappedCustomers()
     {
         var customer = new Customer("user-1");
         var service = CreateService();
-        _customerRepository.GetAllAsync().Returns([customer]);
+        _unitOfWork.Customers.GetAllAsync().Returns([customer]);
 
         var result = await service.GetAllAsync();
 
@@ -31,7 +37,7 @@ public sealed class CustomerServiceTests
     {
         var customer = new Customer("user-1");
         var service = CreateService();
-        _customerRepository.GetByIdAsync(customer.Id).Returns(customer);
+        _unitOfWork.Customers.GetByIdAsync(customer.Id).Returns(customer);
 
         var result = await service.GetByIdAsync(customer.Id);
 
@@ -62,16 +68,33 @@ public sealed class CustomerServiceTests
     }
 
     [Fact]
+    public async Task CreateAsync_WhenCustomerIsCreated_CommitsOnce()
+    {
+        var service = CreateService();
+        var customer = new Customer("user-1");
+        _userService.UserExistsAsync("user-1").Returns(true);
+        _unitOfWork.Customers.GetByUserIdAsync("user-1").Returns((Customer?)null);
+        _unitOfWork.Customers.AddAsync(Arg.Any<Customer>()).Returns(customer);
+
+        var result = await service.CreateAsync("user-1");
+
+        Assert.NotNull(result.Customer);
+        Assert.Null(result.Error);
+        await _unitOfWork.Received(1).CommitAsync();
+    }
+
+    [Fact]
     public async Task UpdateAsync_WhenCustomerExists_CallsRepositoryAndReturnsCustomer()
     {
         var customer = new Customer("user-1");
         var service = CreateService();
-        _customerRepository.GetByIdAsync(customer.Id).Returns(customer);
+        _unitOfWork.Customers.GetByIdAsync(customer.Id).Returns(customer);
 
         var result = await service.UpdateAsync(customer.Id, new UpdateCustomerDto());
 
         Assert.NotNull(result);
-        await _customerRepository.Received(1).UpdateAsync(customer);
+        await _unitOfWork.Customers.Received(1).UpdateAsync(customer);
+        await _unitOfWork.Received(1).CommitAsync();
     }
 
     [Fact]
@@ -79,16 +102,17 @@ public sealed class CustomerServiceTests
     {
         var customer = new Customer("user-1");
         var service = CreateService();
-        _customerRepository.GetByIdAsync(customer.Id).Returns(customer);
+        _unitOfWork.Customers.GetByIdAsync(customer.Id).Returns(customer);
 
         var result = await service.DeleteAsync(customer.Id);
 
         Assert.True(result);
-        await _customerRepository.Received(1).DeleteAsync(customer.Id);
+        await _unitOfWork.Customers.Received(1).DeleteAsync(customer.Id);
+        await _unitOfWork.Received(1).CommitAsync();
     }
 
     private CustomerService CreateService()
     {
-        return new CustomerService(_customerRepository, _userService);
+        return new CustomerService(_unitOfWork, _userService);
     }
 }

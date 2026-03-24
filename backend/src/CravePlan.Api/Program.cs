@@ -4,7 +4,6 @@ using CravePlan.Application.Interfaces;
 using CravePlan.Application.Services;
 using CravePlan.Domain.Interfaces;
 using CravePlan.Infrastructure.Data;
-using CravePlan.Infrastructure.Data.Repositories;
 using CravePlan.Infrastructure.Identity;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
@@ -104,7 +103,7 @@ builder.Services.AddCors(options =>
 
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<ICustomerService, CustomerService>();
-builder.Services.AddScoped<ICustomerRepository, CustomerRepository>();
+builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 builder.Services.AddScoped<IUserService, IdentityUserService>();
 builder.Services.AddScoped<ITokenService, JwtTokenService>();
 builder.Services.AddHostedService<IdentitySeeder>();

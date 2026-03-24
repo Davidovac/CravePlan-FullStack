@@ -91,10 +91,33 @@
   box-shadow: $shadow-card;
 }
 
+.logoutButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.25rem;
+  padding: 0.45rem 0.95rem;
+  border: none;
+  border-radius: 999px;
+  background: $color-primary;
+  color: $color-surface;
+  font: inherit;
+  font-weight: 600;
+  box-shadow: $shadow-card;
+  cursor: pointer;
+}
+
 .loginLink:hover,
-.loginLink:focus-visible {
+.loginLink:focus-visible,
+.logoutButton:hover,
+.logoutButton:focus-visible {
   transform: translateY(-1px);
   background: color-mix(in srgb, $color-primary 85%, $color-accent);
+}
+
+.logoutButton:disabled {
+  cursor: progress;
+  opacity: 0.75;
 }
 
 .hamburgerButton {
@@ -192,6 +215,11 @@
   background: rgba(228, 87, 46, 0.12);
   color: $color-primary;
   font-weight: 700;
+}
+
+.drawerLogin:disabled {
+  cursor: progress;
+  opacity: 0.75;
 }
 
 .hiddenMobile {

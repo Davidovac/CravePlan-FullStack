@@ -1,5 +1,7 @@
 import { FormEvent, useState } from "react";
 import { Link, useNavigate } from "react-router";
+import { useAuth } from "@/contexts/AuthContext";
+import { useToast } from "@/contexts/ToastContext";
 import { loginUser } from "@/services/authService";
 import styles from "./LoginPage.module.scss";
 
@@ -19,6 +21,8 @@ function getErrorMessage(error: unknown) {
 
 export default function LoginPage() {
   const navigate = useNavigate();
+  const { setUser } = useAuth();
+  const { addToast } = useToast();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -30,10 +34,14 @@ export default function LoginPage() {
     setIsSubmitting(true);
 
     try {
-      await loginUser({ email, password });
+      const session = await loginUser({ email, password });
+      setUser(session);
+      addToast("success", "Welcome back - you are now signed in.");
       void navigate("/");
     } catch (error) {
-      setErrorMessage(getErrorMessage(error));
+      const message = getErrorMessage(error);
+      setErrorMessage(message);
+      addToast("error", message);
     } finally {
       setIsSubmitting(false);
     }

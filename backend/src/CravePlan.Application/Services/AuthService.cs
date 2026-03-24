@@ -8,18 +8,18 @@ namespace CravePlan.Application.Services;
 
 public sealed class AuthService : IAuthService
 {
-    private readonly ICustomerRepository _customerRepository;
     private readonly ITokenService _tokenService;
+    private readonly IUnitOfWork _unitOfWork;
     private readonly IUserService _userService;
 
     public AuthService(
         IUserService userService,
         ITokenService tokenService,
-        ICustomerRepository customerRepository)
+        IUnitOfWork unitOfWork)
     {
         _userService = userService;
         _tokenService = tokenService;
-        _customerRepository = customerRepository;
+        _unitOfWork = unitOfWork;
     }
 
     public async Task<AuthResultDto> RegisterAsync(RegisterRequestDto dto)
@@ -36,7 +36,8 @@ public sealed class AuthService : IAuthService
         }
 
         await _userService.AssignRoleAsync(registerResult.UserId, RoleNames.Customer);
-        await _customerRepository.AddAsync(new Customer(registerResult.UserId));
+    await _unitOfWork.Customers.AddAsync(new Customer(registerResult.UserId));
+    await _unitOfWork.CommitAsync();
 
         var token = _tokenService.GenerateToken(registerResult.UserId, dto.Email, RoleNames.Customer);
 
