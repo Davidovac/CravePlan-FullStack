@@ -1,4 +1,6 @@
 using System.Text;
+using AutoMapper;
+using CravePlan.Application.Mapping;
 using CravePlan.Application.Common;
 using CravePlan.Application.Interfaces;
 using CravePlan.Application.Services;
@@ -42,7 +44,7 @@ builder.Services.AddControllers()
 			return new UnprocessableEntityObjectResult(details);
 		};
 	});
-builder.Services.AddDbContext<ApplicationDbContext>(options => options.UseNpgsql(connectionString));
+builder.Services.AddDbContext<ApplicationDbContext>(options => options.UseNpgsql(connectionString, npgsqlOptions => npgsqlOptions.UseNetTopologySuite()));
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 	{
 		options.Password.RequiredLength = 8;
@@ -88,6 +90,7 @@ builder.Services.AddAuthentication(options =>
 
 builder.Services.AddAuthorizationBuilder()
 	.AddPolicy("AdminOnly", policy => policy.RequireRole(RoleNames.Administrator))
+	.AddPolicy("OwnerOnly", policy => policy.RequireRole(RoleNames.Owner))
 	.AddPolicy("CustomerOnly", policy => policy.RequireRole(RoleNames.Customer));
 
 builder.Services.AddCors(options =>
@@ -103,12 +106,22 @@ builder.Services.AddCors(options =>
 
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<ICustomerService, CustomerService>();
+builder.Services.AddScoped<IOwnerService, OwnerService>();
+builder.Services.AddScoped<IPlanService, PlanService>();
+builder.Services.AddScoped<IOwnerPlanService, OwnerPlanService>();
+builder.Services.AddScoped<IRestaurantService, RestaurantService>();
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 builder.Services.AddScoped<IUserService, IdentityUserService>();
 builder.Services.AddScoped<ITokenService, JwtTokenService>();
+builder.Services.AddAutoMapper(typeof(OwnerMappingProfile).Assembly);
 builder.Services.AddHostedService<IdentitySeeder>();
 
 var app = builder.Build();
+using (var scope = app.Services.CreateScope())
+{
+	var mapper = scope.ServiceProvider.GetRequiredService<IMapper>();
+	mapper.ConfigurationProvider.AssertConfigurationIsValid();
+}
 
 app.UseHttpsRedirection();
 app.UseDefaultFiles();

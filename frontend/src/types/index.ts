@@ -1,0 +1,257 @@
+export interface OwnerDto {
+  id: string;
+  userId: string;
+  createdAt: string;
+}
+
+export interface PlanDto {
+  id: string;
+  name: string;
+  description: string;
+  maxRestaurants: number;
+  maxMenusPerRestaurant: number;
+  price: number;
+  reservationEnabled: boolean;
+  trialDays: number;
+  isActive: boolean;
+  createdAt: string;
+  features: Record<string, unknown>;
+}
+
+export interface CreatePlanDto {
+  name: string;
+  description: string;
+  maxRestaurants: number;
+  maxMenusPerRestaurant: number;
+  price: number;
+  reservationEnabled?: boolean;
+  trialDays?: number;
+  isActive?: boolean;
+  features?: Record<string, unknown>;
+}
+
+export interface UpdatePlanDto extends CreatePlanDto {}
+
+export interface OwnerPlanDto {
+  id: string;
+  ownerId: string;
+  planId: string;
+  createdAt: string;
+  startedAt: string;
+  expiresAt: string | null;
+  trialEndsAt: string | null;
+  maxRestaurants: number;
+  maxMenusPerRestaurant: number;
+  reservationEnabled: boolean;
+  isActive: boolean;
+  isCancelled: boolean;
+  cancelledAt: string | null;
+  autoRenew: boolean;
+  featuresSnapshot: Record<string, unknown>;
+  featuresOverrides: Record<string, unknown>;
+}
+
+export interface CreateOwnerPlanDto {
+  ownerId?: string;
+  planId: string;
+  startedAt?: string;
+  expiresAt?: string | null;
+  trialEndsAt?: string | null;
+  autoRenew?: boolean;
+}
+
+export interface ActiveOwnerPlanDto {
+  ownerPlan: OwnerPlanDto;
+  effectiveFeatures: Record<string, unknown>;
+}
+
+export interface AddressDto {
+  streetAndNumber: string;
+  city: string;
+  postalCode: string;
+  formattedAddress: string;
+}
+
+export interface CoordinatesDto {
+  latitude: number;
+  longitude: number;
+}
+
+export interface RestaurantSummaryDto {
+  id: string;
+  ownerId: string;
+  name: string;
+  thumbnail: string | null;
+  averageRating: number;
+  ratingCount: number;
+  city: string;
+  isPublished: boolean;
+  isSuspended: boolean;
+  createdAt: string;
+  reservationEnabled: boolean;
+}
+
+export interface WorkScheduleEntryDto {
+  id: string;
+  dayOfWeek: number;
+  dayName: string;
+  isDayOff: boolean;
+  openTime: string | null;
+  closeTime: string | null;
+}
+
+export interface WorkScheduleDto {
+  id: string;
+  restaurantId: string;
+  entries: WorkScheduleEntryDto[];
+}
+
+export interface RestaurantDetailDto {
+  id: string;
+  ownerId: string;
+  name: string;
+  phoneNumber: string;
+  description: string;
+  website: string | null;
+  email: string | null;
+  images: string[];
+  thumbnail: string | null;
+  averageRating: number;
+  ratingCount: number;
+  address: AddressDto;
+  coordinates: CoordinatesDto | null;
+  isPublished: boolean;
+  isSuspended: boolean;
+  reservationEnabled: boolean;
+  createdAt: string;
+  workSchedule: WorkScheduleDto | null;
+}
+
+export interface CreateRestaurantDto {
+  name: string;
+  phoneNumber: string;
+  description: string;
+  website?: string | null;
+  email?: string | null;
+  images?: string[];
+  thumbnail?: string | null;
+  reservationEnabled?: boolean;
+  address: AddressDto;
+  coordinates?: CoordinatesDto | null;
+}
+
+export interface UpdateRestaurantDto extends CreateRestaurantDto {}
+
+export type TablePlacement = "Indoor" | "Bar" | "Terrace" | "Patio" | "Rooftop" | "Outdoor" | "PrivateRoom" | "Lounge";
+
+export interface TableDto {
+  id: string;
+  restaurantId: string;
+  maxGuests: number;
+  minGuests: number | null;
+  placedAt: number;
+  smokingArea: boolean;
+  code: string;
+  reservableFrom: string | null;
+  reservableTo: string | null;
+}
+
+export interface CreateTableDto {
+  maxGuests: number;
+  minGuests?: number | null;
+  placedAt: number;
+  smokingArea?: boolean;
+  reservableFrom?: string | null;
+  reservableTo?: string | null;
+}
+
+export interface UpdateTableDto extends CreateTableDto {}
+
+export interface AllergenDto {
+  name: string;
+  ingredient: string;
+}
+
+export interface MenuItemDto {
+  id: string;
+  menuSectionId: string;
+  name: string;
+  description: string | null;
+  price: number;
+  isAvailable: boolean;
+  images: string[];
+  dietaryFlags: string[];
+  allergens: AllergenDto[];
+  sku: string | null;
+}
+
+export interface MenuSectionDto {
+  id: string;
+  menuId: string;
+  name: string;
+  items: MenuItemDto[];
+}
+
+export interface MenuDto {
+  id: string;
+  restaurantId: string;
+  name: string;
+  sections: MenuSectionDto[];
+}
+
+export interface CreateMenuDto {
+  name: string;
+}
+
+export interface CreateMenuSectionDto {
+  name: string;
+}
+
+export interface CreateMenuItemDto {
+  name: string;
+  description?: string | null;
+  price: number;
+  isAvailable?: boolean;
+  images?: string[];
+  dietaryFlags?: string[];
+  allergens?: AllergenDto[];
+  sku?: string | null;
+}
+
+export interface UpdateMenuItemDto extends CreateMenuItemDto {}
+
+export interface UpdateScheduleEntryDto {
+  isDayOff: boolean;
+  openTime?: string | null;
+  closeTime?: string | null;
+}
+
+export interface TagTypeDto {
+  id: string;
+  name: string;
+}
+
+export interface CreateTagTypeDto {
+  name: string;
+}
+
+export interface TagDto {
+  id: string;
+  tagTypeId: string;
+  tagTypeName?: string;
+  name: string;
+  slug: string;
+  icon: string | null;
+  isActive: boolean;
+  createdAt: string;
+}
+
+export interface CreateTagDto {
+  tagTypeId: string;
+  name: string;
+  slug: string;
+  icon?: string | null;
+  isActive?: boolean;
+}
+
+export interface UpdateTagDto extends CreateTagDto {}

@@ -28,7 +28,7 @@ public sealed class IdentitySeeder : IHostedService
         var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
         var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
 
-        foreach (var roleName in new[] { "Customer", "Administrator" })
+        foreach (var roleName in new[] { "Customer", "Owner", "Administrator" })
         {
             if (await roleManager.RoleExistsAsync(roleName))
             {

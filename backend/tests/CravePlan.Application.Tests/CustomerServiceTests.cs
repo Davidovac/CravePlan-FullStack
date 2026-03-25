@@ -1,5 +1,7 @@
+using AutoMapper;
 using CravePlan.Application.DTOs.Customers;
 using CravePlan.Application.Interfaces;
+using CravePlan.Application.Mapping;
 using CravePlan.Application.Services;
 using CravePlan.Domain.Entities;
 using CravePlan.Domain.Interfaces;
@@ -9,6 +11,7 @@ namespace CravePlan.Application.Tests;
 
 public sealed class CustomerServiceTests
 {
+    private readonly IMapper _mapper = CreateMapper();
     private readonly ICustomerRepository _customerRepository = Substitute.For<ICustomerRepository>();
     private readonly IUnitOfWork _unitOfWork = Substitute.For<IUnitOfWork>();
     private readonly IUserService _userService = Substitute.For<IUserService>();
@@ -113,6 +116,12 @@ public sealed class CustomerServiceTests
 
     private CustomerService CreateService()
     {
-        return new CustomerService(_unitOfWork, _userService);
+        return new CustomerService(_unitOfWork, _userService, _mapper);
+    }
+
+    private static IMapper CreateMapper()
+    {
+        var config = new MapperConfiguration(cfg => cfg.AddProfile<CustomerMappingProfile>());
+        return config.CreateMapper();
     }
 }
