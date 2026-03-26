@@ -1,4 +1,5 @@
 using System.Text.Json;
+using CravePlan.Application.DTOs.Admin;
 using CravePlan.Application.DTOs.OwnerPlans;
 
 namespace CravePlan.Application.Interfaces;
@@ -11,16 +12,11 @@ public interface IOwnerPlanService
 
     Task<OwnerPlanDto?> GetActiveByOwnerIdAsync(Guid ownerId);
 
-    Task<(OwnerPlanDto? OwnerPlan, CreateOwnerPlanError? Error)> CreateAsync(CreateOwnerPlanDto dto);
+    Task<OwnerPlanDto> CreateAsync(Guid ownerId, AssignPlanDto dto);
 
     Task<bool> CancelAsync(Guid id);
 
-    Task<Dictionary<string, JsonElement>?> GetEffectiveFeaturesAsync(Guid ownerPlanId);
-}
+    Task<OwnerPlanDto> AddFeatureOverrideAsync(Guid ownerPlanId, AddFeatureOverrideDto dto);
 
-public enum CreateOwnerPlanError
-{
-    OwnerNotFound,
-    PlanNotFound,
-    ActivePlanAlreadyExists,
+    Task<Dictionary<string, JsonElement>?> GetEffectiveFeaturesAsync(Guid ownerPlanId);
 }

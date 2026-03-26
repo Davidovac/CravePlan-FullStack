@@ -3,6 +3,7 @@ using CravePlan.Application.DTOs.Customers;
 using CravePlan.Application.Mapping;
 using CravePlan.Application.Interfaces;
 using CravePlan.Domain.Entities;
+using CravePlan.Domain.Exceptions;
 using CravePlan.Domain.Interfaces;
 
 namespace CravePlan.Application.Services;
@@ -38,22 +39,22 @@ public sealed class CustomerService : ICustomerService
         return customer is null ? null : _mapper.Map<CustomerDto>(customer);
     }
 
-    public async Task<(CustomerDto? Customer, CreateCustomerError? Error)> CreateAsync(string userId)
+    public async Task<CustomerDto> CreateAsync(string userId)
     {
         if (!await _userService.UserExistsAsync(userId))
         {
-            return (null, CreateCustomerError.UserNotFound);
+            throw new NotFoundException($"User '{userId}' was not found.");
         }
 
         var existingCustomer = await _unitOfWork.Customers.GetByUserIdAsync(userId);
         if (existingCustomer is not null)
         {
-            return (null, CreateCustomerError.AlreadyExists);
+            throw new ConflictException($"Customer for user '{userId}' already exists.");
         }
 
         var createdCustomer = await _unitOfWork.Customers.AddAsync(new Customer(userId));
         await _unitOfWork.CommitAsync();
-        return (_mapper.Map<CustomerDto>(createdCustomer), null);
+        return _mapper.Map<CustomerDto>(createdCustomer);
     }
 
     public async Task<CustomerDto?> UpdateAsync(Guid id, UpdateCustomerDto dto)

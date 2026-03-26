@@ -4,6 +4,7 @@ using CravePlan.Application.Interfaces;
 using CravePlan.Application.Mapping;
 using CravePlan.Application.Services;
 using CravePlan.Domain.Entities;
+using CravePlan.Domain.Exceptions;
 using CravePlan.Domain.Interfaces;
 using NSubstitute;
 
@@ -59,15 +60,14 @@ public sealed class CustomerServiceTests
     }
 
     [Fact]
-    public async Task CreateAsync_WhenUserDoesNotExist_ReturnsUserNotFoundError()
+    public async Task CreateAsync_WhenUserDoesNotExist_ThrowsNotFoundException()
     {
         var service = CreateService();
         _userService.UserExistsAsync("missing-user").Returns(false);
 
-        var result = await service.CreateAsync("missing-user");
+        var action = () => service.CreateAsync("missing-user");
 
-        Assert.Null(result.Customer);
-        Assert.Equal(CreateCustomerError.UserNotFound, result.Error);
+        await Assert.ThrowsAsync<NotFoundException>(action);
     }
 
     [Fact]
@@ -81,8 +81,7 @@ public sealed class CustomerServiceTests
 
         var result = await service.CreateAsync("user-1");
 
-        Assert.NotNull(result.Customer);
-        Assert.Null(result.Error);
+        Assert.NotNull(result);
         await _unitOfWork.Received(1).CommitAsync();
     }
 

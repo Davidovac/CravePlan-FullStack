@@ -10,15 +10,9 @@ public interface ICustomerService
 
     Task<CustomerDto?> GetByUserIdAsync(string userId);
 
-    Task<(CustomerDto? Customer, CreateCustomerError? Error)> CreateAsync(string userId);
+    Task<CustomerDto> CreateAsync(string userId);
 
     Task<CustomerDto?> UpdateAsync(Guid id, UpdateCustomerDto dto);
 
     Task<bool> DeleteAsync(Guid id);
-}
-
-public enum CreateCustomerError
-{
-    UserNotFound,
-    AlreadyExists,
 }

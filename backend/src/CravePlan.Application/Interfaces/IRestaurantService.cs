@@ -10,7 +10,7 @@ public interface IRestaurantService
 
     Task<IReadOnlyList<RestaurantDetailDto>> GetByOwnerIdAsync(Guid ownerId);
 
-    Task<(RestaurantDetailDto? Restaurant, CreateRestaurantError? Error)> CreateAsync(Guid ownerId, CreateRestaurantDto dto);
+    Task<RestaurantDetailDto> CreateAsync(Guid ownerId, CreateRestaurantDto dto);
 
     Task<RestaurantDetailDto?> UpdateAsync(Guid id, UpdateRestaurantDto dto);
 
@@ -23,11 +23,4 @@ public interface IRestaurantService
     Task<bool> UnsuspendAsync(Guid id);
 
     Task<bool> DeleteAsync(Guid id);
-}
-
-public enum CreateRestaurantError
-{
-    OwnerNotFound,
-    NoActivePlan,
-    RestaurantLimitReached,
 }

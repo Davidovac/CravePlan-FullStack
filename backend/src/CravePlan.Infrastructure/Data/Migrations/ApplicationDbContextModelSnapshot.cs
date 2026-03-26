@@ -6,6 +6,7 @@ using CravePlan.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
+using NetTopologySuite.Geometries;
 using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 
 #nullable disable
@@ -44,6 +45,101 @@ namespace CravePlan.Infrastructure.Data.Migrations
                         .IsUnique();
 
                     b.ToTable("Customers");
+                });
+
+            modelBuilder.Entity("CravePlan.Domain.Entities.Menu", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("RestaurantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("RestaurantId1")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RestaurantId");
+
+                    b.HasIndex("RestaurantId1");
+
+                    b.ToTable("Menus");
+                });
+
+            modelBuilder.Entity("CravePlan.Domain.Entities.MenuItem", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("text");
+
+                    b.PrimitiveCollection<List<string>>("DietaryFlags")
+                        .IsRequired()
+                        .HasColumnType("text[]");
+
+                    b.PrimitiveCollection<List<string>>("Images")
+                        .IsRequired()
+                        .HasColumnType("text[]");
+
+                    b.Property<bool>("IsAvailable")
+                        .HasColumnType("boolean");
+
+                    b.Property<Guid>("MenuSectionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("MenuSectionId1")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<decimal>("Price")
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<string>("SKU")
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MenuSectionId");
+
+                    b.HasIndex("MenuSectionId1");
+
+                    b.ToTable("MenuItems");
+                });
+
+            modelBuilder.Entity("CravePlan.Domain.Entities.MenuSection", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("MenuId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("MenuId1")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MenuId");
+
+                    b.HasIndex("MenuId1");
+
+                    b.ToTable("MenuSections");
                 });
 
             modelBuilder.Entity("CravePlan.Domain.Entities.Owner", b =>
@@ -175,6 +271,232 @@ namespace CravePlan.Infrastructure.Data.Migrations
                     b.ToTable("Plans");
                 });
 
+            modelBuilder.Entity("CravePlan.Domain.Entities.Restaurant", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal>("AverageRating")
+                        .HasColumnType("numeric(3,2)");
+
+                    b.Property<Point>("Coordinates")
+                        .HasColumnType("geometry(Point,4326)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Email")
+                        .HasColumnType("text");
+
+                    b.PrimitiveCollection<List<string>>("Images")
+                        .IsRequired()
+                        .HasColumnType("text[]");
+
+                    b.Property<bool>("IsPublished")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsSuspended")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("OwnerId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("PhoneNumber")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("RatingCount")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("ReservationEnabled")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Thumbnail")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Website")
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OwnerId");
+
+                    b.ToTable("Restaurants");
+                });
+
+            modelBuilder.Entity("CravePlan.Domain.Entities.RestaurantTag", b =>
+                {
+                    b.Property<Guid>("RestaurantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("TagId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("RestaurantId1")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("RestaurantId", "TagId");
+
+                    b.HasIndex("RestaurantId1");
+
+                    b.HasIndex("TagId");
+
+                    b.ToTable("RestaurantTags");
+                });
+
+            modelBuilder.Entity("CravePlan.Domain.Entities.Table", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("MaxGuests")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("MinGuests")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("PlacedAt")
+                        .HasColumnType("integer");
+
+                    b.Property<TimeOnly?>("ReservableFrom")
+                        .HasColumnType("time without time zone");
+
+                    b.Property<TimeOnly?>("ReservableTo")
+                        .HasColumnType("time without time zone");
+
+                    b.Property<Guid>("RestaurantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("RestaurantId1")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("SmokingArea")
+                        .HasColumnType("boolean");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RestaurantId1");
+
+                    b.HasIndex("RestaurantId", "Code")
+                        .IsUnique();
+
+                    b.ToTable("Tables");
+                });
+
+            modelBuilder.Entity("CravePlan.Domain.Entities.Tag", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Icon")
+                        .HasColumnType("text");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Slug")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("TagTypeId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Slug")
+                        .IsUnique();
+
+                    b.HasIndex("TagTypeId");
+
+                    b.ToTable("Tags");
+                });
+
+            modelBuilder.Entity("CravePlan.Domain.Entities.TagType", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Name")
+                        .IsUnique();
+
+                    b.ToTable("TagTypes");
+                });
+
+            modelBuilder.Entity("CravePlan.Domain.Entities.WorkSchedule", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("RestaurantId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RestaurantId")
+                        .IsUnique();
+
+                    b.ToTable("WorkSchedules");
+                });
+
+            modelBuilder.Entity("CravePlan.Domain.Entities.WorkScheduleEntry", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<TimeOnly?>("CloseTime")
+                        .HasColumnType("time without time zone");
+
+                    b.Property<int>("DayOfWeek")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("IsDayOff")
+                        .HasColumnType("boolean");
+
+                    b.Property<TimeOnly?>("OpenTime")
+                        .HasColumnType("time without time zone");
+
+                    b.Property<Guid>("WorkScheduleId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("WorkScheduleId", "DayOfWeek")
+                        .IsUnique();
+
+                    b.ToTable("WorkScheduleEntries");
+                });
+
             modelBuilder.Entity("CravePlan.Infrastructure.Identity.ApplicationUser", b =>
                 {
                     b.Property<string>("Id")
@@ -193,6 +515,23 @@ namespace CravePlan.Infrastructure.Data.Migrations
 
                     b.Property<bool>("EmailConfirmed")
                         .HasColumnType("boolean");
+
+                    b.Property<string>("FirstName")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("text")
+                        .HasDefaultValue("");
+
+                    b.Property<bool>("IsDeactivated")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false);
+
+                    b.Property<string>("LastName")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("text")
+                        .HasDefaultValue("");
 
                     b.Property<bool>("LockoutEnabled")
                         .HasColumnType("boolean");
@@ -380,6 +719,80 @@ namespace CravePlan.Infrastructure.Data.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("CravePlan.Domain.Entities.Menu", b =>
+                {
+                    b.HasOne("CravePlan.Domain.Entities.Restaurant", "Restaurant")
+                        .WithMany()
+                        .HasForeignKey("RestaurantId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("CravePlan.Domain.Entities.Restaurant", null)
+                        .WithMany("Menus")
+                        .HasForeignKey("RestaurantId1");
+
+                    b.Navigation("Restaurant");
+                });
+
+            modelBuilder.Entity("CravePlan.Domain.Entities.MenuItem", b =>
+                {
+                    b.HasOne("CravePlan.Domain.Entities.MenuSection", "MenuSection")
+                        .WithMany()
+                        .HasForeignKey("MenuSectionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("CravePlan.Domain.Entities.MenuSection", null)
+                        .WithMany("Items")
+                        .HasForeignKey("MenuSectionId1");
+
+                    b.OwnsMany("CravePlan.Domain.Entities.Allergen", "Allergens", b1 =>
+                        {
+                            b1.Property<Guid>("MenuItemId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<int>("__synthesizedOrdinal")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("integer");
+
+                            b1.Property<string>("Ingredient")
+                                .IsRequired()
+                                .HasColumnType("text");
+
+                            b1.Property<string>("Name")
+                                .IsRequired()
+                                .HasColumnType("text");
+
+                            b1.HasKey("MenuItemId", "__synthesizedOrdinal");
+
+                            b1.ToTable("MenuItems");
+
+                            b1.ToJson("Allergens");
+
+                            b1.WithOwner()
+                                .HasForeignKey("MenuItemId");
+                        });
+
+                    b.Navigation("Allergens");
+
+                    b.Navigation("MenuSection");
+                });
+
+            modelBuilder.Entity("CravePlan.Domain.Entities.MenuSection", b =>
+                {
+                    b.HasOne("CravePlan.Domain.Entities.Menu", "Menu")
+                        .WithMany()
+                        .HasForeignKey("MenuId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("CravePlan.Domain.Entities.Menu", null)
+                        .WithMany("Sections")
+                        .HasForeignKey("MenuId1");
+
+                    b.Navigation("Menu");
+                });
+
             modelBuilder.Entity("CravePlan.Domain.Entities.Owner", b =>
                 {
                     b.HasOne("CravePlan.Infrastructure.Identity.ApplicationUser", null)
@@ -402,6 +815,122 @@ namespace CravePlan.Infrastructure.Data.Migrations
                         .HasForeignKey("PlanId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("CravePlan.Domain.Entities.Restaurant", b =>
+                {
+                    b.HasOne("CravePlan.Domain.Entities.Owner", null)
+                        .WithMany()
+                        .HasForeignKey("OwnerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.OwnsOne("CravePlan.Domain.Entities.Address", "Address", b1 =>
+                        {
+                            b1.Property<Guid>("RestaurantId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<string>("City")
+                                .IsRequired()
+                                .HasColumnType("text")
+                                .HasColumnName("address_city");
+
+                            b1.Property<string>("FormattedAddress")
+                                .IsRequired()
+                                .HasColumnType("text")
+                                .HasColumnName("address_formatted_address");
+
+                            b1.Property<string>("PostalCode")
+                                .IsRequired()
+                                .HasColumnType("text")
+                                .HasColumnName("address_postal_code");
+
+                            b1.Property<string>("StreetAndNumber")
+                                .IsRequired()
+                                .HasColumnType("text")
+                                .HasColumnName("address_street_and_number");
+
+                            b1.HasKey("RestaurantId");
+
+                            b1.ToTable("Restaurants");
+
+                            b1.WithOwner()
+                                .HasForeignKey("RestaurantId");
+                        });
+
+                    b.Navigation("Address")
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("CravePlan.Domain.Entities.RestaurantTag", b =>
+                {
+                    b.HasOne("CravePlan.Domain.Entities.Restaurant", "Restaurant")
+                        .WithMany()
+                        .HasForeignKey("RestaurantId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("CravePlan.Domain.Entities.Restaurant", null)
+                        .WithMany("RestaurantTags")
+                        .HasForeignKey("RestaurantId1");
+
+                    b.HasOne("CravePlan.Domain.Entities.Tag", "Tag")
+                        .WithMany()
+                        .HasForeignKey("TagId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Restaurant");
+
+                    b.Navigation("Tag");
+                });
+
+            modelBuilder.Entity("CravePlan.Domain.Entities.Table", b =>
+                {
+                    b.HasOne("CravePlan.Domain.Entities.Restaurant", "Restaurant")
+                        .WithMany()
+                        .HasForeignKey("RestaurantId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("CravePlan.Domain.Entities.Restaurant", null)
+                        .WithMany("Tables")
+                        .HasForeignKey("RestaurantId1");
+
+                    b.Navigation("Restaurant");
+                });
+
+            modelBuilder.Entity("CravePlan.Domain.Entities.Tag", b =>
+                {
+                    b.HasOne("CravePlan.Domain.Entities.TagType", "TagType")
+                        .WithMany()
+                        .HasForeignKey("TagTypeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("TagType");
+                });
+
+            modelBuilder.Entity("CravePlan.Domain.Entities.WorkSchedule", b =>
+                {
+                    b.HasOne("CravePlan.Domain.Entities.Restaurant", "Restaurant")
+                        .WithOne("WorkSchedule")
+                        .HasForeignKey("CravePlan.Domain.Entities.WorkSchedule", "RestaurantId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Restaurant");
+                });
+
+            modelBuilder.Entity("CravePlan.Domain.Entities.WorkScheduleEntry", b =>
+                {
+                    b.HasOne("CravePlan.Domain.Entities.WorkSchedule", "WorkSchedule")
+                        .WithMany("Entries")
+                        .HasForeignKey("WorkScheduleId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("WorkSchedule");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
@@ -453,6 +982,33 @@ namespace CravePlan.Infrastructure.Data.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("CravePlan.Domain.Entities.Menu", b =>
+                {
+                    b.Navigation("Sections");
+                });
+
+            modelBuilder.Entity("CravePlan.Domain.Entities.MenuSection", b =>
+                {
+                    b.Navigation("Items");
+                });
+
+            modelBuilder.Entity("CravePlan.Domain.Entities.Restaurant", b =>
+                {
+                    b.Navigation("Menus");
+
+                    b.Navigation("RestaurantTags");
+
+                    b.Navigation("Tables");
+
+                    b.Navigation("WorkSchedule")
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("CravePlan.Domain.Entities.WorkSchedule", b =>
+                {
+                    b.Navigation("Entries");
                 });
 #pragma warning restore 612, 618
         }

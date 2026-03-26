@@ -34,14 +34,8 @@ public sealed class OwnersController : ControllerBase
     [HttpPost]
     public async Task<IActionResult> Create([FromBody] CreateOwnerRequest request)
     {
-        var (owner, error) = await _ownerService.CreateAsync(request.UserId);
-        return error switch
-        {
-            CreateOwnerError.UserNotFound => BadRequest(new { errors = new[] { "User with the given userId does not exist." } }),
-            CreateOwnerError.AlreadyExists => Conflict(new { errors = new[] { "An owner for this user already exists." } }),
-            _ when owner is not null => CreatedAtAction(nameof(GetById), new { id = owner.Id }, owner),
-            _ => Problem(statusCode: StatusCodes.Status500InternalServerError),
-        };
+        var owner = await _ownerService.CreateAsync(request.UserId);
+        return CreatedAtAction(nameof(GetById), new { id = owner.Id }, owner);
     }
 
     [HttpDelete("{id:guid}")]

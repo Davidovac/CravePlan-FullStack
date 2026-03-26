@@ -1,4 +1,5 @@
 using System.Text.Json;
+using CravePlan.Domain.Exceptions;
 
 namespace CravePlan.Domain.Entities;
 
@@ -91,6 +92,16 @@ public sealed class OwnerPlan
         }
 
         return effectiveFeatures;
+    }
+
+    public void AddFeatureOverride(string key, JsonElement value, IReadOnlyDictionary<string, JsonElement> planFeatures)
+    {
+        if (!planFeatures.ContainsKey(key))
+        {
+            throw new BusinessRuleViolationException($"Feature key '{key}' is not valid for the assigned plan.");
+        }
+
+        FeaturesOverrides[key] = value;
     }
 
     public void Cancel()

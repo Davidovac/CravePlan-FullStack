@@ -62,15 +62,8 @@ public sealed class RestaurantsController : ControllerBase
             return Forbid();
         }
 
-        var (restaurant, error) = await _restaurantService.CreateAsync(ownerId.Value, dto);
-        return error switch
-        {
-            CreateRestaurantError.OwnerNotFound => NotFound(new { errors = new[] { "Owner was not found." } }),
-            CreateRestaurantError.NoActivePlan => UnprocessableEntity(new { errors = new[] { "Owner does not have an active plan." } }),
-            CreateRestaurantError.RestaurantLimitReached => UnprocessableEntity(new { errors = new[] { "Restaurant limit reached for current plan. Upgrade to add more restaurants." } }),
-            _ when restaurant is not null => CreatedAtAction(nameof(GetById), new { id = restaurant.Id }, restaurant),
-            _ => Problem(statusCode: StatusCodes.Status500InternalServerError),
-        };
+        var restaurant = await _restaurantService.CreateAsync(ownerId.Value, dto);
+        return CreatedAtAction(nameof(GetById), new { id = restaurant.Id }, restaurant);
     }
 
     [Authorize]

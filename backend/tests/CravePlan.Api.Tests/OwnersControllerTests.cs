@@ -52,7 +52,7 @@ public sealed class OwnersControllerTests
 
         ownerService.GetAllAsync().Returns([owner]);
         ownerService.GetByIdAsync(owner.Id).Returns(owner);
-        ownerService.CreateAsync("owner-user").Returns((owner, null as CreateOwnerError?));
+        ownerService.CreateAsync("owner-user").Returns(owner);
         ownerService.DeleteAsync(owner.Id).Returns(true);
 
         await using var factory = CreateFactory(ownerService);

@@ -2,6 +2,7 @@ using AutoMapper;
 using CravePlan.Application.DTOs.Restaurants;
 using CravePlan.Application.Interfaces;
 using CravePlan.Domain.Entities;
+using CravePlan.Domain.Exceptions;
 using CravePlan.Domain.Interfaces;
 using NetTopologySuite.Geometries;
 
@@ -43,24 +44,24 @@ public sealed class RestaurantService : IRestaurantService
             .ToArray();
     }
 
-    public async Task<(RestaurantDetailDto? Restaurant, CreateRestaurantError? Error)> CreateAsync(Guid ownerId, CreateRestaurantDto dto)
+    public async Task<RestaurantDetailDto> CreateAsync(Guid ownerId, CreateRestaurantDto dto)
     {
         var owner = await _ownerService.GetByIdAsync(ownerId);
         if (owner is null)
         {
-            return (null, CreateRestaurantError.OwnerNotFound);
+            throw new NotFoundException($"Owner with id '{ownerId}' was not found.");
         }
 
         var activePlan = await _ownerPlanService.GetActiveByOwnerIdAsync(ownerId);
         if (activePlan is null)
         {
-            return (null, CreateRestaurantError.NoActivePlan);
+            throw new BusinessRuleViolationException("Owner does not have an active plan.");
         }
 
         var currentRestaurantCount = await _unitOfWork.Restaurants.CountByOwnerIdAsync(ownerId);
         if (currentRestaurantCount >= activePlan.MaxRestaurants)
         {
-            return (null, CreateRestaurantError.RestaurantLimitReached);
+            throw new BusinessRuleViolationException("Restaurant limit reached for current plan. Upgrade to add more restaurants.");
         }
 
         var restaurant = new Restaurant(
@@ -78,7 +79,7 @@ public sealed class RestaurantService : IRestaurantService
 
         var createdRestaurant = await _unitOfWork.Restaurants.AddAsync(restaurant);
         await _unitOfWork.CommitAsync();
-        return (_mapper.Map<RestaurantDetailDto>(createdRestaurant), null);
+        return _mapper.Map<RestaurantDetailDto>(createdRestaurant);
     }
 
     public async Task<RestaurantDetailDto?> UpdateAsync(Guid id, UpdateRestaurantDto dto)

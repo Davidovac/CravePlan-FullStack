@@ -4,6 +4,7 @@ using CravePlan.Application.Interfaces;
 using CravePlan.Application.Mapping;
 using CravePlan.Application.Services;
 using CravePlan.Domain.Entities;
+using CravePlan.Domain.Exceptions;
 using CravePlan.Domain.Interfaces;
 using NSubstitute;
 using System.Text.Json;
@@ -26,7 +27,7 @@ public sealed class OwnerPlanServiceTests
     }
 
     [Fact]
-    public async Task CreateAsync_WhenActivePlanExists_ReturnsConflictError()
+    public async Task CreateAsync_WhenActivePlanExists_ThrowsConflictException()
     {
         var ownerId = Guid.NewGuid();
         var planId = Guid.NewGuid();
@@ -36,10 +37,9 @@ public sealed class OwnerPlanServiceTests
         _ownerPlanRepository.GetActiveByOwnerIdAsync(ownerId)
             .Returns(new OwnerPlan(ownerId, planId, DateTime.UtcNow, null, null, 2, 3, true, true, new Dictionary<string, JsonElement>()));
 
-        var result = await service.CreateAsync(new CreateOwnerPlanDto { OwnerId = ownerId, PlanId = planId });
+        var action = () => service.CreateAsync(ownerId, new AssignPlanDto { PlanId = planId });
 
-        Assert.Null(result.OwnerPlan);
-        Assert.Equal(CreateOwnerPlanError.ActivePlanAlreadyExists, result.Error);
+        await Assert.ThrowsAsync<ConflictException>(action);
     }
 
     [Fact]

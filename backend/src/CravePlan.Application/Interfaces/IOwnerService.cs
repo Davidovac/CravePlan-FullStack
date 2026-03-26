@@ -10,13 +10,7 @@ public interface IOwnerService
 
     Task<OwnerDto?> GetByUserIdAsync(string userId);
 
-    Task<(OwnerDto? Owner, CreateOwnerError? Error)> CreateAsync(string userId);
+    Task<OwnerDto> CreateAsync(string userId);
 
     Task<bool> DeleteAsync(Guid id);
-}
-
-public enum CreateOwnerError
-{
-    UserNotFound,
-    AlreadyExists,
 }

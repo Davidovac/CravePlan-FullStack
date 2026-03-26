@@ -5,6 +5,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\CravePlan.Application\CravePlan.Application.csproj" />
     <ProjectReference Include="..\CravePlan.Domain\CravePlan.Domain.csproj" />
   </ItemGroup>
 

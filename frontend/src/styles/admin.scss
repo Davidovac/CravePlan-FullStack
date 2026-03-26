@@ -1,0 +1,236 @@
+@use "./tokens" as *;
+
+.admin-layout {
+  display: grid;
+  grid-template-columns: minmax(260px, 320px) 1fr;
+  gap: 1.5rem;
+  min-height: 100dvh;
+  padding: 1.5rem;
+}
+
+.admin-sidebar {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 2rem;
+  padding: 1.5rem;
+  border-radius: $radius-card;
+  background: linear-gradient(180deg, rgba(31, 31, 31, 0.96), rgba(31, 31, 31, 0.88));
+  color: #f9f6f2;
+  box-shadow: $shadow-soft;
+}
+
+.admin-sidebar h1,
+.admin-content h2,
+.admin-content h3,
+.admin-content h4 {
+  margin: 0;
+}
+
+.admin-sidebar__eyebrow,
+.admin-section-eyebrow {
+  margin: 0 0 0.35rem;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.admin-sidebar__copy {
+  margin: 0.85rem 0 0;
+  color: rgba(249, 246, 242, 0.78);
+}
+
+.admin-nav {
+  display: grid;
+  gap: 0.7rem;
+}
+
+.admin-nav__link {
+  display: block;
+  padding: 0.9rem 1rem;
+  border-radius: 16px;
+  color: inherit;
+  text-decoration: none;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.admin-nav__link--active {
+  background: linear-gradient(135deg, rgba(228, 87, 46, 0.88), rgba(228, 87, 46, 0.58));
+  transform: translateX(4px);
+}
+
+.admin-content {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.admin-stack {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.admin-grid {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.admin-grid--two-columns {
+  grid-template-columns: minmax(0, 1.2fr) minmax(320px, 0.8fr);
+}
+
+.admin-card,
+.admin-hero-card,
+.admin-placeholder-card {
+  padding: 1.5rem;
+  border-radius: $radius-card;
+  background: rgba(255, 255, 255, 0.88);
+  box-shadow: $shadow-card;
+  backdrop-filter: blur(14px);
+}
+
+.admin-card--inset {
+  padding: 1rem 1.1rem;
+  background: rgba(244, 241, 238, 0.95);
+}
+
+.admin-hero-card {
+  display: flex;
+  justify-content: space-between;
+  gap: 1.5rem;
+  align-items: end;
+}
+
+.admin-search-field,
+.admin-form label {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.admin-search-field span,
+.admin-form span {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.admin-search-field input,
+.admin-form input,
+.admin-form select {
+  width: 100%;
+  padding: 0.85rem 0.95rem;
+  border: 1px solid rgba(42, 42, 42, 0.12);
+  border-radius: 14px;
+  background: #fff;
+}
+
+.admin-form {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.admin-submit-button,
+.admin-action-button,
+.admin-link-button {
+  border: 0;
+  border-radius: 999px;
+  padding: 0.8rem 1rem;
+  font: inherit;
+}
+
+.admin-submit-button,
+.admin-action-button {
+  background: $color-primary;
+  color: #fff;
+  cursor: pointer;
+}
+
+.admin-action-button--ghost,
+.admin-link-button {
+  background: transparent;
+  color: $color-text;
+  cursor: pointer;
+}
+
+.admin-table-wrapper {
+  overflow-x: auto;
+}
+
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.admin-table th,
+.admin-table td {
+  text-align: left;
+  padding: 0.85rem 0.55rem;
+  border-bottom: 1px solid rgba(42, 42, 42, 0.08);
+  vertical-align: top;
+}
+
+.admin-actions-cell {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.admin-list {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.admin-list__item {
+  display: grid;
+  gap: 0.25rem;
+  padding: 1rem;
+  border: 1px solid rgba(42, 42, 42, 0.1);
+  border-radius: 18px;
+  background: rgba(244, 241, 238, 0.9);
+  cursor: pointer;
+  text-align: left;
+}
+
+.admin-list__item--active {
+  border-color: rgba(228, 87, 46, 0.45);
+  box-shadow: 0 10px 22px rgba(228, 87, 46, 0.16);
+}
+
+.admin-inline-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+.admin-plan-summary,
+.admin-timeline {
+  display: grid;
+  gap: 0.65rem;
+}
+
+.admin-timeline__item {
+  display: grid;
+  gap: 0.2rem;
+  padding-left: 0.9rem;
+  border-left: 3px solid rgba(107, 142, 35, 0.42);
+}
+
+.admin-placeholder-card {
+  display: grid;
+  gap: 0.6rem;
+  place-items: start;
+  min-height: 280px;
+}
+
+@media (max-width: 960px) {
+  .admin-layout,
+  .admin-grid--two-columns,
+  .admin-hero-card {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-layout {
+    padding: 1rem;
+  }
+}

@@ -6,6 +6,7 @@ using CravePlan.Application.Interfaces;
 using CravePlan.Application.Mapping;
 using CravePlan.Application.Services;
 using CravePlan.Domain.Entities;
+using CravePlan.Domain.Exceptions;
 using CravePlan.Domain.Interfaces;
 using NSubstitute;
 
@@ -25,7 +26,7 @@ public sealed class RestaurantServiceTests
     }
 
     [Fact]
-    public async Task CreateAsync_WhenRestaurantLimitReached_ReturnsLimitError()
+    public async Task CreateAsync_WhenRestaurantLimitReached_ThrowsBusinessRuleViolationException()
     {
         var ownerId = Guid.NewGuid();
         var service = CreateService();
@@ -33,10 +34,9 @@ public sealed class RestaurantServiceTests
         _ownerPlanService.GetActiveByOwnerIdAsync(ownerId).Returns(new OwnerPlanDto { OwnerId = ownerId, MaxRestaurants = 1 });
         _restaurantRepository.CountByOwnerIdAsync(ownerId).Returns(1);
 
-        var result = await service.CreateAsync(ownerId, CreateDto());
+        var action = () => service.CreateAsync(ownerId, CreateDto());
 
-        Assert.Null(result.Restaurant);
-        Assert.Equal(CreateRestaurantError.RestaurantLimitReached, result.Error);
+        await Assert.ThrowsAsync<BusinessRuleViolationException>(action);
     }
 
     [Fact]
@@ -51,10 +51,9 @@ public sealed class RestaurantServiceTests
 
         var result = await service.CreateAsync(ownerId, CreateDto());
 
-        Assert.NotNull(result.Restaurant);
-        Assert.Null(result.Error);
-        Assert.NotNull(result.Restaurant!.WorkSchedule);
-        Assert.Equal(7, result.Restaurant.WorkSchedule!.Entries.Count);
+        Assert.NotNull(result);
+        Assert.NotNull(result.WorkSchedule);
+        Assert.Equal(7, result.WorkSchedule!.Entries.Count);
         await _unitOfWork.Received(1).CommitAsync();
     }
 

@@ -51,7 +51,7 @@ public sealed class CustomersControllerTests
         };
         customerService.GetAllAsync().Returns([customer]);
         customerService.GetByIdAsync(customer.Id).Returns(customer);
-        customerService.CreateAsync("user-1").Returns((customer, null as CreateCustomerError?));
+        customerService.CreateAsync("user-1").Returns(customer);
         customerService.UpdateAsync(customer.Id, Arg.Any<UpdateCustomerDto>()).Returns(customer);
         customerService.DeleteAsync(customer.Id).Returns(true);
 

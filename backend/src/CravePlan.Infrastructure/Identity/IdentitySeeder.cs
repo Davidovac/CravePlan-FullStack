@@ -58,6 +58,8 @@ public sealed class IdentitySeeder : IHostedService
                 UserName = adminEmail,
                 Email = adminEmail,
                 EmailConfirmed = true,
+                FirstName = "System",
+                LastName = "Administrator",
             };
 
             var createAdminResult = await userManager.CreateAsync(adminUser, adminPassword);

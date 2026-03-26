@@ -4,6 +4,27 @@ export interface OwnerDto {
   createdAt: string;
 }
 
+export interface UserDto {
+  id: string;
+  email: string;
+  firstName: string;
+  lastName: string;
+  roles: string[];
+  isDeactivated: boolean;
+}
+
+export interface CreateUserInviteDto {
+  email: string;
+  firstName: string;
+  lastName: string;
+}
+
+export interface UpdateUserDto {
+  email: string;
+  firstName: string;
+  lastName: string;
+}
+
 export interface PlanDto {
   id: string;
   name: string;
@@ -51,13 +72,24 @@ export interface OwnerPlanDto {
   featuresOverrides: Record<string, unknown>;
 }
 
-export interface CreateOwnerPlanDto {
-  ownerId?: string;
+export interface AssignPlanDto {
   planId: string;
-  startedAt?: string;
-  expiresAt?: string | null;
-  trialEndsAt?: string | null;
-  autoRenew?: boolean;
+}
+
+export interface AdminOwnerDto {
+  id: string;
+  userId: string;
+  email: string;
+  firstName: string;
+  lastName: string;
+  activePlan: OwnerPlanDto | null;
+  planHistory: OwnerPlanDto[];
+  createdAt: string;
+}
+
+export interface AddFeatureOverrideDto {
+  key: string;
+  value: unknown;
 }
 
 export interface ActiveOwnerPlanDto {

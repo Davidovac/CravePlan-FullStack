@@ -1,4 +1,5 @@
 using CravePlan.Application.Interfaces;
+using CravePlan.Application.DTOs.OwnerPlans;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -42,28 +43,17 @@ public sealed class OwnerPlansController : ControllerBase
         return ownerPlan is null ? NotFound() : Ok(ownerPlan);
     }
 
-    [Authorize(Policy = "AdminOnly")]
+    [Authorize]
     [HttpPost("owners/{ownerId:guid}/plans")]
-    public async Task<IActionResult> Create(Guid ownerId, [FromBody] CravePlan.Application.DTOs.OwnerPlans.CreateOwnerPlanDto dto)
+    public async Task<IActionResult> Create(Guid ownerId, [FromBody] AssignPlanDto dto)
     {
-        var createDto = new CravePlan.Application.DTOs.OwnerPlans.CreateOwnerPlanDto
+        if (!await CanAccessOwnerAsync(ownerId))
         {
-            OwnerId = ownerId,
-            PlanId = dto.PlanId,
-            StartedAt = dto.StartedAt,
-            ExpiresAt = dto.ExpiresAt,
-            TrialEndsAt = dto.TrialEndsAt,
-            AutoRenew = dto.AutoRenew,
-        };
-        var (ownerPlan, error) = await _ownerPlanService.CreateAsync(createDto);
-        return error switch
-        {
-            CreateOwnerPlanError.OwnerNotFound => NotFound(new { errors = new[] { "Owner was not found." } }),
-            CreateOwnerPlanError.PlanNotFound => NotFound(new { errors = new[] { "Plan was not found." } }),
-            CreateOwnerPlanError.ActivePlanAlreadyExists => Conflict(new { errors = new[] { "Owner already has an active plan." } }),
-            _ when ownerPlan is not null => CreatedAtAction(nameof(GetActive), new { ownerId }, ownerPlan),
-            _ => Problem(statusCode: StatusCodes.Status500InternalServerError),
-        };
+            return Forbid();
+        }
+
+        var ownerPlan = await _ownerPlanService.CreateAsync(ownerId, dto);
+        return CreatedAtAction(nameof(GetActive), new { ownerId }, ownerPlan);
     }
 
     [Authorize(Policy = "AdminOnly")]

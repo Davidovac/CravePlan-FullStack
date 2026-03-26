@@ -4,6 +4,7 @@ using CravePlan.Application.Mapping;
 using CravePlan.Application.Common;
 using CravePlan.Application.Interfaces;
 using CravePlan.Application.Services;
+using CravePlan.Api.Middleware;
 using CravePlan.Domain.Interfaces;
 using CravePlan.Infrastructure.Data;
 using CravePlan.Infrastructure.Identity;
@@ -105,6 +106,7 @@ builder.Services.AddCors(options =>
 });
 
 builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddScoped<IAdminUserService, AdminUserService>();
 builder.Services.AddScoped<ICustomerService, CustomerService>();
 builder.Services.AddScoped<IOwnerService, OwnerService>();
 builder.Services.AddScoped<IPlanService, PlanService>();
@@ -112,6 +114,7 @@ builder.Services.AddScoped<IOwnerPlanService, OwnerPlanService>();
 builder.Services.AddScoped<IRestaurantService, RestaurantService>();
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 builder.Services.AddScoped<IUserService, IdentityUserService>();
+builder.Services.AddScoped<IEmailService, StubEmailService>();
 builder.Services.AddScoped<ITokenService, JwtTokenService>();
 builder.Services.AddAutoMapper(typeof(OwnerMappingProfile).Assembly);
 builder.Services.AddHostedService<IdentitySeeder>();
@@ -124,6 +127,7 @@ using (var scope = app.Services.CreateScope())
 }
 
 app.UseHttpsRedirection();
+app.UseMiddleware<ErrorHandlingMiddleware>();
 app.UseDefaultFiles();
 app.UseStaticFiles();
 app.UseCors("SpaPolicy");

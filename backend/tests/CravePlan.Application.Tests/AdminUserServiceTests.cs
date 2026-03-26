@@ -1,0 +1,91 @@
+using CravePlan.Application.DTOs.Admin;
+using CravePlan.Application.Services;
+using CravePlan.Application.Interfaces;
+using CravePlan.Domain.Entities;
+using CravePlan.Domain.Exceptions;
+using CravePlan.Domain.Interfaces;
+using NSubstitute;
+
+namespace CravePlan.Application.Tests;
+
+public sealed class AdminUserServiceTests
+{
+    private readonly IEmailService _emailService = Substitute.For<IEmailService>();
+    private readonly IOwnerService _ownerService = Substitute.For<IOwnerService>();
+    private readonly IUnitOfWork _unitOfWork = Substitute.For<IUnitOfWork>();
+    private readonly IUserService _userService = Substitute.For<IUserService>();
+
+    private readonly ICustomerRepository _customerRepository = Substitute.For<ICustomerRepository>();
+    private readonly IOwnerRepository _ownerRepository = Substitute.For<IOwnerRepository>();
+    private readonly IOwnerPlanRepository _ownerPlanRepository = Substitute.For<IOwnerPlanRepository>();
+    private readonly IRestaurantRepository _restaurantRepository = Substitute.For<IRestaurantRepository>();
+
+    public AdminUserServiceTests()
+    {
+        _unitOfWork.Customers.Returns(_customerRepository);
+        _unitOfWork.Owners.Returns(_ownerRepository);
+        _unitOfWork.OwnerPlans.Returns(_ownerPlanRepository);
+        _unitOfWork.Restaurants.Returns(_restaurantRepository);
+    }
+
+    [Fact]
+    public async Task CreateInviteAsync_CreatesCustomerAndSendsInvite()
+    {
+        var service = CreateService();
+        _userService.GetByEmailAsync("newuser@example.com").Returns((UserAccountInfo?)null);
+        _userService.RegisterAsync("newuser@example.com", Arg.Any<string>(), "Jane", "Doe")
+            .Returns((true, "user-1", null as IEnumerable<string>));
+        _userService.GeneratePasswordResetTokenAsync("user-1").Returns("token-123");
+        _userService.GetByIdAsync("user-1").Returns(new UserAccountInfo
+        {
+            Id = "user-1",
+            Email = "newuser@example.com",
+            FirstName = "Jane",
+            LastName = "Doe",
+            Roles = ["Customer"],
+        });
+
+        var result = await service.CreateInviteAsync(new CreateUserInviteDto
+        {
+            Email = "newuser@example.com",
+            FirstName = "Jane",
+            LastName = "Doe",
+        });
+
+        Assert.Equal("user-1", result.Id);
+        await _customerRepository.Received(1).AddAsync(Arg.Is<Customer>(customer => customer.UserId == "user-1"));
+        await _unitOfWork.Received(1).CommitAsync();
+        await _emailService.Received(1).SendInviteAsync("newuser@example.com", "Jane", Arg.Is<string>(url => url.Contains("token-123", StringComparison.Ordinal)));
+    }
+
+    [Fact]
+    public async Task DeactivateAsync_WhenOwnerHasActiveResources_ThrowsBusinessRuleViolationException()
+    {
+        var service = CreateService();
+        var owner = new Owner("user-1");
+        _userService.GetByIdAsync("user-1").Returns(new UserAccountInfo { Id = "user-1", Email = "owner@example.com" });
+        _ownerRepository.GetByUserIdAsync("user-1").Returns(owner);
+        _restaurantRepository.CountByOwnerIdAsync(owner.Id).Returns(1);
+
+        var action = () => service.DeactivateAsync("user-1");
+
+        await Assert.ThrowsAsync<BusinessRuleViolationException>(action);
+    }
+
+    [Fact]
+    public async Task PromoteToOwnerAsync_WhenUserIsAlreadyOwner_ThrowsConflictException()
+    {
+        var service = CreateService();
+        _userService.GetByIdAsync("user-1").Returns(new UserAccountInfo { Id = "user-1", Email = "owner@example.com" });
+        _userService.IsInRoleAsync("user-1", Arg.Any<string>()).Returns(true);
+
+        var action = () => service.PromoteToOwnerAsync("user-1");
+
+        await Assert.ThrowsAsync<ConflictException>(action);
+    }
+
+    private AdminUserService CreateService()
+    {
+        return new AdminUserService(_userService, _ownerService, _unitOfWork, _emailService);
+    }
+}

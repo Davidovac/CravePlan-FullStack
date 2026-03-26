@@ -1,8 +1,10 @@
 using System.Text.Json;
+using CravePlan.Application.DTOs.Admin;
 using AutoMapper;
 using CravePlan.Application.DTOs.OwnerPlans;
 using CravePlan.Application.Interfaces;
 using CravePlan.Domain.Entities;
+using CravePlan.Domain.Exceptions;
 using CravePlan.Domain.Interfaces;
 
 namespace CravePlan.Application.Services;
@@ -39,40 +41,40 @@ public sealed class OwnerPlanService : IOwnerPlanService
         return ownerPlan is null ? null : _mapper.Map<OwnerPlanDto>(ownerPlan);
     }
 
-    public async Task<(OwnerPlanDto? OwnerPlan, CreateOwnerPlanError? Error)> CreateAsync(CreateOwnerPlanDto dto)
+    public async Task<OwnerPlanDto> CreateAsync(Guid ownerId, AssignPlanDto dto)
     {
-        var owner = await _unitOfWork.Owners.GetByIdAsync(dto.OwnerId);
+        var owner = await _unitOfWork.Owners.GetByIdAsync(ownerId);
         if (owner is null)
         {
-            return (null, CreateOwnerPlanError.OwnerNotFound);
+            throw new NotFoundException($"Owner with id '{ownerId}' was not found.");
         }
 
         var plan = await _unitOfWork.Plans.GetByIdAsync(dto.PlanId);
         if (plan is null)
         {
-            return (null, CreateOwnerPlanError.PlanNotFound);
+            throw new NotFoundException($"Plan with id '{dto.PlanId}' was not found.");
         }
 
-        var activePlan = await _unitOfWork.OwnerPlans.GetActiveByOwnerIdAsync(dto.OwnerId);
+        var activePlan = await _unitOfWork.OwnerPlans.GetActiveByOwnerIdAsync(ownerId);
         if (activePlan is not null)
         {
-            return (null, CreateOwnerPlanError.ActivePlanAlreadyExists);
+            throw new ConflictException($"Owner '{ownerId}' already has an active plan.");
         }
 
         var createdOwnerPlan = await _unitOfWork.OwnerPlans.AddAsync(new OwnerPlan(
-            dto.OwnerId,
+            ownerId,
             dto.PlanId,
-            dto.StartedAt,
-            dto.ExpiresAt,
-            dto.TrialEndsAt,
+            DateTime.UtcNow,
+            null,
+            null,
             plan.MaxRestaurants,
             plan.MaxMenusPerRestaurant,
             plan.ReservationEnabled,
-            dto.AutoRenew,
+            true,
             plan.Features));
 
         await _unitOfWork.CommitAsync();
-        return (_mapper.Map<OwnerPlanDto>(createdOwnerPlan), null);
+        return _mapper.Map<OwnerPlanDto>(createdOwnerPlan);
     }
 
     public async Task<bool> CancelAsync(Guid id)
@@ -87,6 +89,27 @@ public sealed class OwnerPlanService : IOwnerPlanService
         await _unitOfWork.OwnerPlans.UpdateAsync(ownerPlan);
         await _unitOfWork.CommitAsync();
         return true;
+    }
+
+    public async Task<OwnerPlanDto> AddFeatureOverrideAsync(Guid ownerPlanId, AddFeatureOverrideDto dto)
+    {
+        var ownerPlan = await _unitOfWork.OwnerPlans.GetByIdAsync(ownerPlanId);
+        if (ownerPlan is null)
+        {
+            throw new NotFoundException($"Owner plan with id '{ownerPlanId}' was not found.");
+        }
+
+        var plan = await _unitOfWork.Plans.GetByIdAsync(ownerPlan.PlanId);
+        if (plan is null)
+        {
+            throw new NotFoundException($"Plan with id '{ownerPlan.PlanId}' was not found.");
+        }
+
+        ownerPlan.AddFeatureOverride(dto.Key, dto.Value, plan.Features);
+        await _unitOfWork.OwnerPlans.UpdateAsync(ownerPlan);
+        await _unitOfWork.CommitAsync();
+
+        return _mapper.Map<OwnerPlanDto>(ownerPlan);
     }
 
     public async Task<Dictionary<string, JsonElement>?> GetEffectiveFeaturesAsync(Guid ownerPlanId)

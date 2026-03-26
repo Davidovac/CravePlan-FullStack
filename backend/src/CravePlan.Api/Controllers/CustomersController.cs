@@ -40,14 +40,8 @@ public sealed class CustomersController : ControllerBase
     [HttpPost]
     public async Task<IActionResult> Create([FromBody] CreateCustomerRequest request)
     {
-        var (customer, error) = await _customerService.CreateAsync(request.UserId);
-        return error switch
-        {
-            CreateCustomerError.UserNotFound => BadRequest(new { errors = new[] { "User with the given userId does not exist." } }),
-            CreateCustomerError.AlreadyExists => Conflict(new { errors = new[] { "A customer for this user already exists." } }),
-            _ when customer is not null => CreatedAtAction(nameof(GetById), new { id = customer.Id }, customer),
-            _ => Problem(statusCode: StatusCodes.Status500InternalServerError),
-        };
+        var customer = await _customerService.CreateAsync(request.UserId);
+        return CreatedAtAction(nameof(GetById), new { id = customer.Id }, customer);
     }
 
     [HttpPut("{id:guid}")]

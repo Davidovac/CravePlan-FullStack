@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using CravePlan.Application.DTOs.Owners;
 using CravePlan.Application.DTOs.Restaurants;
 using CravePlan.Application.Interfaces;
+using CravePlan.Domain.Exceptions;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -45,7 +46,7 @@ public sealed class RestaurantsControllerTests
         };
 
         ownerService.GetByUserIdAsync("owner-user").Returns(new OwnerDto { Id = ownerId, UserId = "owner-user" });
-        restaurantService.CreateAsync(ownerId, Arg.Any<CreateRestaurantDto>()).Returns((createdRestaurant, null as CreateRestaurantError?));
+        restaurantService.CreateAsync(ownerId, Arg.Any<CreateRestaurantDto>()).Returns(createdRestaurant);
 
         await using var factory = CreateFactory(restaurantService, ownerService);
         using var client = factory.CreateHttpsClient();
@@ -78,7 +79,7 @@ public sealed class RestaurantsControllerTests
 
         ownerService.GetByUserIdAsync("owner-user").Returns(new OwnerDto { Id = ownerId, UserId = "owner-user" });
         restaurantService.CreateAsync(ownerId, Arg.Any<CreateRestaurantDto>())
-            .Returns((null as RestaurantDetailDto, CreateRestaurantError.RestaurantLimitReached));
+            .Returns(_ => Task.FromException<RestaurantDetailDto>(new BusinessRuleViolationException("Restaurant limit reached for current plan. Upgrade to add more restaurants.")));
 
         await using var factory = CreateFactory(restaurantService, ownerService);
         using var client = factory.CreateHttpsClient();

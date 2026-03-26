@@ -1,6 +1,6 @@
 ﻿# restaurant-booking Development Guidelines
 
-Auto-generated from all feature plans. Last updated: 2026-03-25
+Auto-generated from all feature plans. Last updated: 2026-03-26
 
 ## Active Technologies
 - TypeScript 5 / React 19 (frontend only — no backend changes) + Sass/SCSS (already present); no new packages (003-fix-ui-layout-bugs)
@@ -11,6 +11,7 @@ Auto-generated from all feature plans. Last updated: 2026-03-25
 - PostgreSQL via EF Core (primary); MongoDB integration path kept open per Constitution (005-axios-auth-feedback-uow)
 - C# / .NET (latest LTS) for backend; React (latest stable) for frontend + ASP.NET Core, Entity Framework Core, xUnit (backend); React, SCSS (frontend) (007-owner-restaurant-domain)
 - PostgreSQL (primary); MongoDB integration path kept open (007-owner-restaurant-domain)
+- C# / .NET 9 (backend); React 18 + TypeScript (frontend) + ASP.NET Core 9, Entity Framework Core 9, Npgsql 9 + NetTopologySuite, AutoMapper 13.0.1, ASP.NET Core Identity, xUnit + NSubstitute (backend); React, SCSS (frontend) (008-thin-controllers-admin-panel)
 
 - C# / .NET (latest LTS) — backend scaffold only; TypeScript 5 / React 19 — frontend SPA + ASP.NET Core (backend scaffold); React, React Router v7 (Data Mode), Sass/SCSS (frontend) (002-header-home-search)
 
@@ -31,9 +32,9 @@ npm test; npm run lint
 C# / .NET (latest LTS) — backend scaffold only; TypeScript 5 / React 19 — frontend SPA: Follow standard conventions
 
 ## Recent Changes
+- 008-thin-controllers-admin-panel: Added C# / .NET 9 (backend); React 18 + TypeScript (frontend) + ASP.NET Core 9, Entity Framework Core 9, Npgsql 9 + NetTopologySuite, AutoMapper 13.0.1, ASP.NET Core Identity, xUnit + NSubstitute (backend); React, SCSS (frontend)
 - 007-owner-restaurant-domain: Added C# / .NET (latest LTS) for backend; React (latest stable) for frontend + ASP.NET Core, Entity Framework Core, xUnit (backend); React, SCSS (frontend)
 - 005-axios-auth-feedback-uow: Added C# .NET 9.0 (backend); React 19 + TypeScript (frontend) + ASP.NET Core Identity, EF Core, Npgsql, JwtBearer, xUnit, NSubstitute (backend); React, SCSS, axios (1 new npm package — see research.md) (frontend)
-- 004-user-roles-auth: Added C# .NET 9.0 (backend); React 18 + TypeScript (frontend) + ASP.NET Core Identity (EF Core), Microsoft.AspNetCore.Authentication.JwtBearer, Npgsql.EntityFrameworkCore.PostgreSQL, xUnit, NSubstitute (backend); React, SCSS (frontend — no new packages)
 
 
 <!-- MANUAL ADDITIONS START -->

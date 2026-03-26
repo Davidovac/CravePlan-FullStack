@@ -32,6 +32,18 @@ public sealed class ApplicationDbContext : IdentityDbContext<ApplicationUser>
     {
         base.OnModelCreating(builder);
 
+        builder.Entity<ApplicationUser>(entity =>
+        {
+            entity.Property(user => user.FirstName)
+                .IsRequired()
+                .HasDefaultValue(string.Empty);
+            entity.Property(user => user.LastName)
+                .IsRequired()
+                .HasDefaultValue(string.Empty);
+            entity.Property(user => user.IsDeactivated)
+                .HasDefaultValue(false);
+        });
+
         builder.Entity<Customer>(entity =>
         {
             entity.HasKey(customer => customer.Id);

@@ -3,6 +3,7 @@ using CravePlan.Application.Interfaces;
 using CravePlan.Application.Mapping;
 using CravePlan.Application.Services;
 using CravePlan.Domain.Entities;
+using CravePlan.Domain.Exceptions;
 using CravePlan.Domain.Interfaces;
 using NSubstitute;
 
@@ -21,28 +22,26 @@ public sealed class OwnerServiceTests
     }
 
     [Fact]
-    public async Task CreateAsync_WhenUserDoesNotExist_ReturnsUserNotFound()
+    public async Task CreateAsync_WhenUserDoesNotExist_ThrowsNotFoundException()
     {
         var service = CreateService();
         _userService.UserExistsAsync("missing-user").Returns(false);
 
-        var result = await service.CreateAsync("missing-user");
+        var action = () => service.CreateAsync("missing-user");
 
-        Assert.Null(result.Owner);
-        Assert.Equal(CreateOwnerError.UserNotFound, result.Error);
+        await Assert.ThrowsAsync<NotFoundException>(action);
     }
 
     [Fact]
-    public async Task CreateAsync_WhenOwnerExists_ReturnsAlreadyExists()
+    public async Task CreateAsync_WhenOwnerExists_ThrowsConflictException()
     {
         var service = CreateService();
         _userService.UserExistsAsync("user-1").Returns(true);
         _ownerRepository.GetByUserIdAsync("user-1").Returns(new Owner("user-1"));
 
-        var result = await service.CreateAsync("user-1");
+        var action = () => service.CreateAsync("user-1");
 
-        Assert.Null(result.Owner);
-        Assert.Equal(CreateOwnerError.AlreadyExists, result.Error);
+        await Assert.ThrowsAsync<ConflictException>(action);
     }
 
     [Fact]
@@ -56,8 +55,7 @@ public sealed class OwnerServiceTests
 
         var result = await service.CreateAsync("user-1");
 
-        Assert.NotNull(result.Owner);
-        Assert.Null(result.Error);
+        Assert.NotNull(result);
         await _userService.Received(1).AssignRoleAsync("user-1", "Owner");
         await _unitOfWork.Received(1).CommitAsync();
     }

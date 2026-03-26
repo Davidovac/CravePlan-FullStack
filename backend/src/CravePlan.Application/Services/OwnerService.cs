@@ -3,6 +3,7 @@ using CravePlan.Application.Common;
 using CravePlan.Application.DTOs.Owners;
 using CravePlan.Application.Interfaces;
 using CravePlan.Domain.Entities;
+using CravePlan.Domain.Exceptions;
 using CravePlan.Domain.Interfaces;
 
 namespace CravePlan.Application.Services;
@@ -38,24 +39,24 @@ public sealed class OwnerService : IOwnerService
         return owner is null ? null : _mapper.Map<OwnerDto>(owner);
     }
 
-    public async Task<(OwnerDto? Owner, CreateOwnerError? Error)> CreateAsync(string userId)
+    public async Task<OwnerDto> CreateAsync(string userId)
     {
         if (!await _userService.UserExistsAsync(userId))
         {
-            return (null, CreateOwnerError.UserNotFound);
+            throw new NotFoundException($"User '{userId}' was not found.");
         }
 
         var existingOwner = await _unitOfWork.Owners.GetByUserIdAsync(userId);
         if (existingOwner is not null)
         {
-            return (null, CreateOwnerError.AlreadyExists);
+            throw new ConflictException($"Owner for user '{userId}' already exists.");
         }
 
         var createdOwner = await _unitOfWork.Owners.AddAsync(new Owner(userId));
         await _userService.AssignRoleAsync(userId, RoleNames.Owner);
         await _unitOfWork.CommitAsync();
 
-        return (_mapper.Map<OwnerDto>(createdOwner), null);
+        return _mapper.Map<OwnerDto>(createdOwner);
     }
 
     public async Task<bool> DeleteAsync(Guid id)
