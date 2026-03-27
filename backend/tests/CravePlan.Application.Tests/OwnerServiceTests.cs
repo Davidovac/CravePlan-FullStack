@@ -67,7 +67,11 @@ public sealed class OwnerServiceTests
 
     private static IMapper CreateMapper()
     {
-        var config = new MapperConfiguration(cfg => cfg.AddProfile<OwnerMappingProfile>());
+        var config = new MapperConfiguration(cfg =>
+        {
+            cfg.AddMaps(typeof(OwnerMappingProfile).Assembly);
+        }, Microsoft.Extensions.Logging.Abstractions.NullLoggerFactory.Instance);
+
         return config.CreateMapper();
     }
 }

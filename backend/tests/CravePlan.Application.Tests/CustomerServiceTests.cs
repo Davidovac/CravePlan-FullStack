@@ -1,3 +1,4 @@
+using System;
 using AutoMapper;
 using CravePlan.Application.DTOs.Customers;
 using CravePlan.Application.Interfaces;
@@ -120,7 +121,12 @@ public sealed class CustomerServiceTests
 
     private static IMapper CreateMapper()
     {
-        var config = new MapperConfiguration(cfg => cfg.AddProfile<CustomerMappingProfile>());
+        var config = new MapperConfiguration(cfg =>
+        {
+            cfg.AddMaps(typeof(CustomerMappingProfile).Assembly);
+            // or: cfg.AddProfile<CustomerMappingProfile>();
+        }, Microsoft.Extensions.Logging.Abstractions.NullLoggerFactory.Instance);
+
         return config.CreateMapper();
     }
 }

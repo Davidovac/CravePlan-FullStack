@@ -100,7 +100,11 @@ public sealed class RestaurantServiceTests
 
     private static IMapper CreateMapper()
     {
-        var configuration = new MapperConfiguration(cfg => cfg.AddProfile<RestaurantMappingProfile>());
-        return configuration.CreateMapper();
+        var config = new MapperConfiguration(cfg =>
+        {
+            cfg.AddProfile<RestaurantMappingProfile>();
+        }, Microsoft.Extensions.Logging.Abstractions.NullLoggerFactory.Instance);
+
+        return config.CreateMapper();
     }
 }

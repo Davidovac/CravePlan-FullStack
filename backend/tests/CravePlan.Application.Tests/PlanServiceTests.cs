@@ -80,7 +80,11 @@ public sealed class PlanServiceTests
 
     private static IMapper CreateMapper()
     {
-        var config = new MapperConfiguration(cfg => cfg.AddProfile<PlanMappingProfile>());
+        var config = new MapperConfiguration(cfg =>
+        {
+            cfg.AddProfile<PlanMappingProfile>();
+        }, Microsoft.Extensions.Logging.Abstractions.NullLoggerFactory.Instance);
+
         return config.CreateMapper();
     }
 }

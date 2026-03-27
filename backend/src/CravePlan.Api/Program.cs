@@ -116,7 +116,15 @@ builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 builder.Services.AddScoped<IUserService, IdentityUserService>();
 builder.Services.AddScoped<IEmailService, StubEmailService>();
 builder.Services.AddScoped<ITokenService, JwtTokenService>();
-builder.Services.AddAutoMapper(typeof(OwnerMappingProfile).Assembly);
+var mapperConfiguration = new MapperConfiguration(cfg =>
+{
+    cfg.AddMaps(typeof(OwnerMappingProfile).Assembly);
+}, Microsoft.Extensions.Logging.Abstractions.NullLoggerFactory.Instance);
+
+mapperConfiguration.AssertConfigurationIsValid();
+
+builder.Services.AddSingleton(mapperConfiguration);
+builder.Services.AddSingleton<IMapper>(sp => mapperConfiguration.CreateMapper(sp.GetService));
 builder.Services.AddHostedService<IdentitySeeder>();
 
 var app = builder.Build();

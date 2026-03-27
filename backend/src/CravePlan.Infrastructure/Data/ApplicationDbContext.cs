@@ -154,7 +154,7 @@ public sealed class ApplicationDbContext : IdentityDbContext<ApplicationUser>
             entity.Property(table => table.Code).IsRequired();
             entity.HasIndex(table => new { table.RestaurantId, table.Code }).IsUnique();
             entity.HasOne(table => table.Restaurant)
-                .WithMany()
+                .WithMany(r => r.Tables)
                 .HasForeignKey(table => table.RestaurantId)
                 .OnDelete(DeleteBehavior.Cascade);
         });
@@ -164,7 +164,7 @@ public sealed class ApplicationDbContext : IdentityDbContext<ApplicationUser>
             entity.HasKey(menu => menu.Id);
             entity.Property(menu => menu.Name).IsRequired();
             entity.HasOne(menu => menu.Restaurant)
-                .WithMany()
+                .WithMany(r => r.Menus)
                 .HasForeignKey(menu => menu.RestaurantId)
                 .OnDelete(DeleteBehavior.Cascade);
         });
@@ -174,7 +174,7 @@ public sealed class ApplicationDbContext : IdentityDbContext<ApplicationUser>
             entity.HasKey(section => section.Id);
             entity.Property(section => section.Name).IsRequired();
             entity.HasOne(section => section.Menu)
-                .WithMany()
+                .WithMany(m => m.Sections)
                 .HasForeignKey(section => section.MenuId)
                 .OnDelete(DeleteBehavior.Cascade);
         });
@@ -187,7 +187,7 @@ public sealed class ApplicationDbContext : IdentityDbContext<ApplicationUser>
             entity.Property(item => item.Images).HasColumnType("text[]");
             entity.Property(item => item.DietaryFlags).HasColumnType("text[]");
             entity.HasOne(item => item.MenuSection)
-                .WithMany()
+                .WithMany(ms => ms.Items)
                 .HasForeignKey(item => item.MenuSectionId)
                 .OnDelete(DeleteBehavior.Cascade);
             entity.OwnsMany(item => item.Allergens, allergens =>
@@ -221,7 +221,7 @@ public sealed class ApplicationDbContext : IdentityDbContext<ApplicationUser>
         {
             entity.HasKey(restaurantTag => new { restaurantTag.RestaurantId, restaurantTag.TagId });
             entity.HasOne(restaurantTag => restaurantTag.Restaurant)
-                .WithMany()
+                .WithMany(r => r.RestaurantTags)
                 .HasForeignKey(restaurantTag => restaurantTag.RestaurantId)
                 .OnDelete(DeleteBehavior.Cascade);
             entity.HasOne(restaurantTag => restaurantTag.Tag)

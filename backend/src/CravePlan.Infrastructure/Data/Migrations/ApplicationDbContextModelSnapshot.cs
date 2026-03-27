@@ -60,14 +60,9 @@ namespace CravePlan.Infrastructure.Data.Migrations
                     b.Property<Guid>("RestaurantId")
                         .HasColumnType("uuid");
 
-                    b.Property<Guid?>("RestaurantId1")
-                        .HasColumnType("uuid");
-
                     b.HasKey("Id");
 
                     b.HasIndex("RestaurantId");
-
-                    b.HasIndex("RestaurantId1");
 
                     b.ToTable("Menus");
                 });
@@ -95,9 +90,6 @@ namespace CravePlan.Infrastructure.Data.Migrations
                     b.Property<Guid>("MenuSectionId")
                         .HasColumnType("uuid");
 
-                    b.Property<Guid?>("MenuSectionId1")
-                        .HasColumnType("uuid");
-
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("text");
@@ -112,8 +104,6 @@ namespace CravePlan.Infrastructure.Data.Migrations
 
                     b.HasIndex("MenuSectionId");
 
-                    b.HasIndex("MenuSectionId1");
-
                     b.ToTable("MenuItems");
                 });
 
@@ -126,9 +116,6 @@ namespace CravePlan.Infrastructure.Data.Migrations
                     b.Property<Guid>("MenuId")
                         .HasColumnType("uuid");
 
-                    b.Property<Guid?>("MenuId1")
-                        .HasColumnType("uuid");
-
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("text");
@@ -136,8 +123,6 @@ namespace CravePlan.Infrastructure.Data.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("MenuId");
-
-                    b.HasIndex("MenuId1");
 
                     b.ToTable("MenuSections");
                 });
@@ -341,12 +326,7 @@ namespace CravePlan.Infrastructure.Data.Migrations
                     b.Property<Guid>("TagId")
                         .HasColumnType("uuid");
 
-                    b.Property<Guid?>("RestaurantId1")
-                        .HasColumnType("uuid");
-
                     b.HasKey("RestaurantId", "TagId");
-
-                    b.HasIndex("RestaurantId1");
 
                     b.HasIndex("TagId");
 
@@ -381,15 +361,10 @@ namespace CravePlan.Infrastructure.Data.Migrations
                     b.Property<Guid>("RestaurantId")
                         .HasColumnType("uuid");
 
-                    b.Property<Guid?>("RestaurantId1")
-                        .HasColumnType("uuid");
-
                     b.Property<bool>("SmokingArea")
                         .HasColumnType("boolean");
 
                     b.HasKey("Id");
-
-                    b.HasIndex("RestaurantId1");
 
                     b.HasIndex("RestaurantId", "Code")
                         .IsUnique();
@@ -722,14 +697,10 @@ namespace CravePlan.Infrastructure.Data.Migrations
             modelBuilder.Entity("CravePlan.Domain.Entities.Menu", b =>
                 {
                     b.HasOne("CravePlan.Domain.Entities.Restaurant", "Restaurant")
-                        .WithMany()
+                        .WithMany("Menus")
                         .HasForeignKey("RestaurantId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
-
-                    b.HasOne("CravePlan.Domain.Entities.Restaurant", null)
-                        .WithMany("Menus")
-                        .HasForeignKey("RestaurantId1");
 
                     b.Navigation("Restaurant");
                 });
@@ -737,14 +708,10 @@ namespace CravePlan.Infrastructure.Data.Migrations
             modelBuilder.Entity("CravePlan.Domain.Entities.MenuItem", b =>
                 {
                     b.HasOne("CravePlan.Domain.Entities.MenuSection", "MenuSection")
-                        .WithMany()
+                        .WithMany("Items")
                         .HasForeignKey("MenuSectionId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
-
-                    b.HasOne("CravePlan.Domain.Entities.MenuSection", null)
-                        .WithMany("Items")
-                        .HasForeignKey("MenuSectionId1");
 
                     b.OwnsMany("CravePlan.Domain.Entities.Allergen", "Allergens", b1 =>
                         {
@@ -781,14 +748,10 @@ namespace CravePlan.Infrastructure.Data.Migrations
             modelBuilder.Entity("CravePlan.Domain.Entities.MenuSection", b =>
                 {
                     b.HasOne("CravePlan.Domain.Entities.Menu", "Menu")
-                        .WithMany()
+                        .WithMany("Sections")
                         .HasForeignKey("MenuId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
-
-                    b.HasOne("CravePlan.Domain.Entities.Menu", null)
-                        .WithMany("Sections")
-                        .HasForeignKey("MenuId1");
 
                     b.Navigation("Menu");
                 });
@@ -865,14 +828,10 @@ namespace CravePlan.Infrastructure.Data.Migrations
             modelBuilder.Entity("CravePlan.Domain.Entities.RestaurantTag", b =>
                 {
                     b.HasOne("CravePlan.Domain.Entities.Restaurant", "Restaurant")
-                        .WithMany()
+                        .WithMany("RestaurantTags")
                         .HasForeignKey("RestaurantId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
-
-                    b.HasOne("CravePlan.Domain.Entities.Restaurant", null)
-                        .WithMany("RestaurantTags")
-                        .HasForeignKey("RestaurantId1");
 
                     b.HasOne("CravePlan.Domain.Entities.Tag", "Tag")
                         .WithMany()
@@ -888,14 +847,10 @@ namespace CravePlan.Infrastructure.Data.Migrations
             modelBuilder.Entity("CravePlan.Domain.Entities.Table", b =>
                 {
                     b.HasOne("CravePlan.Domain.Entities.Restaurant", "Restaurant")
-                        .WithMany()
+                        .WithMany("Tables")
                         .HasForeignKey("RestaurantId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
-
-                    b.HasOne("CravePlan.Domain.Entities.Restaurant", null)
-                        .WithMany("Tables")
-                        .HasForeignKey("RestaurantId1");
 
                     b.Navigation("Restaurant");
                 });
