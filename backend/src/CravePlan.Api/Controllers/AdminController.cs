@@ -27,9 +27,12 @@ public sealed class AdminController : ControllerBase
     }
 
     [HttpGet("users")]
-    public async Task<ActionResult<IReadOnlyList<UserDto>>> GetUsers([FromQuery] UserSearchQueryDto query)
+    public async Task<ActionResult<IReadOnlyList<UserDto>>> GetUsers(
+        [FromQuery] string? query = null,
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 20)
     {
-        return Ok(await _adminUserService.GetAllAsync(query));
+        return Ok(await _adminUserService.GetAllAsync(new UserSearchQueryDto { Query = query, Page = page, PageSize = pageSize }));
     }
 
     [HttpGet("users/{id}")]
@@ -51,11 +54,25 @@ public sealed class AdminController : ControllerBase
         return Ok(await _adminUserService.UpdateAsync(id, dto));
     }
 
+    [HttpPost("users/{id}/activate")]
+    public async Task<IActionResult> ActivateUser(string id)
+    {
+        await _adminUserService.ActivateAsync(id);
+        return NoContent();
+    }
+
     [HttpPost("users/{id}/deactivate")]
     public async Task<IActionResult> DeactivateUser(string id)
     {
         await _adminUserService.DeactivateAsync(id);
         return Ok(new { isDeactivated = true });
+    }
+
+    [HttpPost("users/{id}/demote")]
+    public async Task<IActionResult> DemoteToUser(string id)
+    {
+        await _adminUserService.DemoteToUserAsync(id);
+        return NoContent();
     }
 
     [HttpPost("users/{id}/promote-owner")]

@@ -18,7 +18,12 @@ public sealed class IdentityUserService : IUserService
         _signInManager = signInManager;
     }
 
-    public async Task<(bool Success, string? UserId, IEnumerable<string>? Errors)> RegisterAsync(string email, string password, string firstName = "", string lastName = "")
+    public async Task<(bool Success, string? UserId, IEnumerable<string>? Errors)> RegisterAsync(
+        string email,
+        string password,
+        string firstName = "",
+        string lastName = "",
+        string? phoneNumber = null)
     {
         var user = new ApplicationUser
         {
@@ -27,6 +32,7 @@ public sealed class IdentityUserService : IUserService
             EmailConfirmed = true,
             FirstName = firstName,
             LastName = lastName,
+            PhoneNumber = phoneNumber,
         };
 
         var result = await _userManager.CreateAsync(user, password);
@@ -125,6 +131,23 @@ public sealed class IdentityUserService : IUserService
         }
 
         var result = await _userManager.AddToRoleAsync(user, roleName);
+        if (!result.Succeeded)
+        {
+            throw new InvalidOperationException(string.Join("; ", result.Errors.Select(error => error.Description)));
+        }
+    }
+
+    public async Task RemoveRoleAsync(string userId, string roleName)
+    {
+        var user = await _userManager.FindByIdAsync(userId)
+            ?? throw new NotFoundException($"User '{userId}' was not found.");
+
+        if (!await _userManager.IsInRoleAsync(user, roleName))
+        {
+            return;
+        }
+
+        var result = await _userManager.RemoveFromRoleAsync(user, roleName);
         if (!result.Succeeded)
         {
             throw new InvalidOperationException(string.Join("; ", result.Errors.Select(error => error.Description)));

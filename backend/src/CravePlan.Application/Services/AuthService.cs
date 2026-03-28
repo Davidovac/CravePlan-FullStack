@@ -29,15 +29,15 @@ public sealed class AuthService : IAuthService
             return Failure("Passwords do not match.");
         }
 
-        var registerResult = await _userService.RegisterAsync(dto.Email, dto.Password);
+        var registerResult = await _userService.RegisterAsync(dto.Email, dto.Password, dto.FirstName, dto.LastName, dto.PhoneNumber);
         if (!registerResult.Success || string.IsNullOrWhiteSpace(registerResult.UserId))
         {
             return Failure(registerResult.Errors?.ToArray() ?? ["Unable to create the account."]);
         }
 
         await _userService.AssignRoleAsync(registerResult.UserId, RoleNames.Customer);
-    await _unitOfWork.Customers.AddAsync(new Customer(registerResult.UserId));
-    await _unitOfWork.CommitAsync();
+        await _unitOfWork.Customers.AddAsync(new Customer(registerResult.UserId));
+        await _unitOfWork.CommitAsync();
 
         var token = _tokenService.GenerateToken(registerResult.UserId, dto.Email, RoleNames.Customer);
 

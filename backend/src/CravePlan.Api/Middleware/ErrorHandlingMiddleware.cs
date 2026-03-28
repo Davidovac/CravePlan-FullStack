@@ -31,6 +31,7 @@ public sealed class ErrorHandlingMiddleware
     {
         var (status, type, title) = exception switch
         {
+            BadRequestException => (StatusCodes.Status400BadRequest, "errors.bad-request", "Bad Request"),
             NotFoundException => (StatusCodes.Status404NotFound, "errors.not-found", "Not Found"),
             ForbiddenException => (StatusCodes.Status403Forbidden, "errors.forbidden", "Forbidden"),
             ConflictException => (StatusCodes.Status409Conflict, "errors.conflict", "Conflict"),

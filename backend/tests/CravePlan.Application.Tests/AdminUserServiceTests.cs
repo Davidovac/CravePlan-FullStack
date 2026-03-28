@@ -1,4 +1,6 @@
 using CravePlan.Application.DTOs.Admin;
+using CravePlan.Application.DTOs.Owners;
+using CravePlan.Application.Common;
 using CravePlan.Application.Services;
 using CravePlan.Application.Interfaces;
 using CravePlan.Domain.Entities;
@@ -73,6 +75,84 @@ public sealed class AdminUserServiceTests
     }
 
     [Fact]
+    public async Task ActivateAsync_WhenUserIsDeactivated_ClearsDeactivatedFlag()
+    {
+        var service = CreateService();
+        _userService.GetByIdAsync("user-1").Returns(new UserAccountInfo
+        {
+            Id = "user-1",
+            Email = "jane@example.com",
+            IsDeactivated = true,
+        });
+
+        await service.ActivateAsync("user-1");
+
+        await _userService.Received(1).SetDeactivatedAsync("user-1", false);
+    }
+
+    [Fact]
+    public async Task ActivateAsync_WhenUserIsAlreadyActive_ThrowsBadRequestException()
+    {
+        var service = CreateService();
+        _userService.GetByIdAsync("user-1").Returns(new UserAccountInfo
+        {
+            Id = "user-1",
+            Email = "jane@example.com",
+            IsDeactivated = false,
+        });
+
+        var action = () => service.ActivateAsync("user-1");
+
+        await Assert.ThrowsAsync<BadRequestException>(action);
+    }
+
+    [Fact]
+    public async Task ActivateAsync_WhenUserIsMissing_ThrowsNotFoundException()
+    {
+        var service = CreateService();
+        _userService.GetByIdAsync("user-1").Returns((UserAccountInfo?)null);
+
+        var action = () => service.ActivateAsync("user-1");
+
+        await Assert.ThrowsAsync<NotFoundException>(action);
+    }
+
+    [Fact]
+    public async Task DemoteToUserAsync_WhenOwnerRoleExists_RemovesOwnerRole()
+    {
+        var service = CreateService();
+        _userService.GetByIdAsync("user-1").Returns(new UserAccountInfo { Id = "user-1", Email = "owner@example.com" });
+        _userService.IsInRoleAsync("user-1", RoleNames.Owner).Returns(true);
+
+        await service.DemoteToUserAsync("user-1");
+
+        await _userService.Received(1).RemoveRoleAsync("user-1", RoleNames.Owner);
+    }
+
+    [Fact]
+    public async Task DemoteToUserAsync_WhenUserIsNotOwner_ThrowsBadRequestException()
+    {
+        var service = CreateService();
+        _userService.GetByIdAsync("user-1").Returns(new UserAccountInfo { Id = "user-1", Email = "user@example.com" });
+        _userService.IsInRoleAsync("user-1", RoleNames.Owner).Returns(false);
+
+        var action = () => service.DemoteToUserAsync("user-1");
+
+        await Assert.ThrowsAsync<BadRequestException>(action);
+    }
+
+    [Fact]
+    public async Task DemoteToUserAsync_WhenUserIsMissing_ThrowsNotFoundException()
+    {
+        var service = CreateService();
+        _userService.GetByIdAsync("user-1").Returns((UserAccountInfo?)null);
+
+        var action = () => service.DemoteToUserAsync("user-1");
+
+        await Assert.ThrowsAsync<NotFoundException>(action);
+    }
+
+    [Fact]
     public async Task PromoteToOwnerAsync_WhenUserIsAlreadyOwner_ThrowsConflictException()
     {
         var service = CreateService();
@@ -82,6 +162,25 @@ public sealed class AdminUserServiceTests
         var action = () => service.PromoteToOwnerAsync("user-1");
 
         await Assert.ThrowsAsync<ConflictException>(action);
+    }
+
+    [Fact]
+    public async Task PromoteToOwnerAsync_WhenOwnerRecordAlreadyExists_ReassignsOwnerRole()
+    {
+        var service = CreateService();
+        _userService.GetByIdAsync("user-1").Returns(new UserAccountInfo { Id = "user-1", Email = "owner@example.com" });
+        _userService.IsInRoleAsync("user-1", RoleNames.Owner).Returns(false);
+        _ownerService.GetByUserIdAsync("user-1").Returns(new OwnerDto
+        {
+            Id = Guid.NewGuid(),
+            UserId = "user-1",
+            CreatedAt = DateTime.UtcNow,
+        });
+
+        var result = await service.PromoteToOwnerAsync("user-1");
+
+        Assert.Equal("user-1", result.UserId);
+        await _userService.Received(1).AssignRoleAsync("user-1", RoleNames.Owner);
     }
 
     private AdminUserService CreateService()

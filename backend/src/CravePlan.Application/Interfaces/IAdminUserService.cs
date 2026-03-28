@@ -13,7 +13,11 @@ public interface IAdminUserService
 
     Task<UserDto> UpdateAsync(string id, UpdateUserDto dto);
 
+    Task ActivateAsync(string id);
+
     Task DeactivateAsync(string id);
+
+    Task DemoteToUserAsync(string id);
 
     Task<OwnerDto> PromoteToOwnerAsync(string id);
 }

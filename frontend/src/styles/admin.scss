@@ -53,6 +53,7 @@
   color: inherit;
   text-decoration: none;
   background: rgba(255, 255, 255, 0.04);
+  transition: transform 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
 }
 
 .admin-nav__link--active {
@@ -136,6 +137,7 @@
   border-radius: 999px;
   padding: 0.8rem 1rem;
   font: inherit;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease, color 0.15s ease;
 }
 
 .admin-submit-button,
@@ -145,11 +147,44 @@
   cursor: pointer;
 }
 
+.admin-action-button--danger {
+  background: $color-danger;
+  color: #fff;
+}
+
+.admin-action-button--success {
+  background: $color-accent;
+  color: #fff;
+}
+
+.admin-action-button--demote {
+  background: $color-secondary;
+  color: #fff;
+}
+
 .admin-action-button--ghost,
 .admin-link-button {
   background: transparent;
   color: $color-text;
   cursor: pointer;
+}
+
+.admin-submit-button:hover,
+.admin-action-button:hover,
+.admin-link-button:hover,
+.admin-nav__link:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 24px rgba(31, 31, 31, 0.14);
+}
+
+.admin-submit-button:disabled,
+.admin-action-button:disabled,
+button[disabled] {
+  background: rgba(42, 42, 42, 0.15);
+  color: rgba(42, 42, 42, 0.4);
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
 }
 
 .admin-table-wrapper {
@@ -159,6 +194,11 @@
 .admin-table {
   width: 100%;
   border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.admin-table tr {
+  height: 4rem;
 }
 
 .admin-table th,
@@ -166,13 +206,29 @@
   text-align: left;
   padding: 0.85rem 0.55rem;
   border-bottom: 1px solid rgba(42, 42, 42, 0.08);
-  vertical-align: top;
+  vertical-align: middle;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.admin-table th:not(:first-child),
+.admin-table td:not(:first-child) {
+  text-align: center;
+}
+
+.admin-table th:last-child,
+.admin-table td:last-child {
+  width: 16rem;
 }
 
 .admin-actions-cell {
   display: flex;
   gap: 0.5rem;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: center;
+  white-space: normal;
 }
 
 .admin-list {
@@ -189,6 +245,13 @@
   background: rgba(244, 241, 238, 0.9);
   cursor: pointer;
   text-align: left;
+  transition: transform 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.admin-list__item:hover {
+  transform: translateY(-2px);
+  background: rgba(255, 255, 255, 0.98);
+  box-shadow: 0 12px 24px rgba(31, 31, 31, 0.08);
 }
 
 .admin-list__item--active {

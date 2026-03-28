@@ -37,6 +37,14 @@ export async function deactivateUser(id: string) {
   await apiClient.post(`/admin/users/${id}/deactivate`);
 }
 
+export async function activateUser(id: string) {
+  await apiClient.post(`/admin/users/${id}/activate`);
+}
+
+export async function demoteToUser(id: string) {
+  await apiClient.post(`/admin/users/${id}/demote`);
+}
+
 export async function promoteToOwner(id: string) {
   const response = await apiClient.post<OwnerDto>(`/admin/users/${id}/promote-owner`);
   return response.data;

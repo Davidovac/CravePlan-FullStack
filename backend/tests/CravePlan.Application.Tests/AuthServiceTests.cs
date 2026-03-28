@@ -28,9 +28,12 @@ public sealed class AuthServiceTests
             Email = "jane@example.com",
             Password = "SecurePass1!",
             ConfirmPassword = "SecurePass1!",
+            FirstName = "Jane",
+            LastName = "Doe",
+            PhoneNumber = "+38160123456",
         };
 
-        _userService.RegisterAsync(request.Email, request.Password)
+        _userService.RegisterAsync(request.Email, request.Password, request.FirstName, request.LastName, request.PhoneNumber)
             .Returns((true, "user-1", null as IEnumerable<string>));
         _tokenService.GenerateToken("user-1", request.Email, RoleNames.Customer).Returns("jwt-token");
 
@@ -40,9 +43,34 @@ public sealed class AuthServiceTests
         Assert.Equal("user-1", result.UserId);
         Assert.Equal(RoleNames.Customer, result.Role);
         Assert.Equal("jwt-token", result.Token);
+        await _userService.Received(1).RegisterAsync(request.Email, request.Password, request.FirstName, request.LastName, request.PhoneNumber);
         await _userService.Received(1).AssignRoleAsync("user-1", RoleNames.Customer);
         await _unitOfWork.Customers.Received(1).AddAsync(Arg.Is<Customer>(customer => customer.UserId == "user-1"));
         await _unitOfWork.Received(1).CommitAsync();
+    }
+
+    [Fact]
+    public async Task RegisterAsync_WithOptionalPhoneNumberMissing_PassesNullToUserService()
+    {
+        var service = CreateService();
+        var request = new RegisterRequestDto
+        {
+            Email = "jane@example.com",
+            Password = "SecurePass1!",
+            ConfirmPassword = "SecurePass1!",
+            FirstName = "Jane",
+            LastName = "Doe",
+            PhoneNumber = null,
+        };
+
+        _userService.RegisterAsync(request.Email, request.Password, request.FirstName, request.LastName, null)
+            .Returns((true, "user-1", null as IEnumerable<string>));
+        _tokenService.GenerateToken("user-1", request.Email, RoleNames.Customer).Returns("jwt-token");
+
+        var result = await service.RegisterAsync(request);
+
+        Assert.True(result.Success);
+        await _userService.Received(1).RegisterAsync(request.Email, request.Password, request.FirstName, request.LastName, null);
     }
 
     [Fact]
@@ -55,6 +83,8 @@ public sealed class AuthServiceTests
             Email = "jane@example.com",
             Password = "SecurePass1!",
             ConfirmPassword = "DifferentPass1!",
+            FirstName = "Jane",
+            LastName = "Doe",
         });
 
         Assert.False(result.Success);
@@ -66,7 +96,7 @@ public sealed class AuthServiceTests
     public async Task RegisterAsync_WhenUserCreationFails_PropagatesErrors()
     {
         var service = CreateService();
-        _userService.RegisterAsync("jane@example.com", "SecurePass1!")
+        _userService.RegisterAsync("jane@example.com", "SecurePass1!", "Jane", "Doe", null)
             .Returns((false, null, new[] { "Email is already in use." }));
 
         var result = await service.RegisterAsync(new RegisterRequestDto
@@ -74,6 +104,8 @@ public sealed class AuthServiceTests
             Email = "jane@example.com",
             Password = "SecurePass1!",
             ConfirmPassword = "SecurePass1!",
+            FirstName = "Jane",
+            LastName = "Doe",
         });
 
         Assert.False(result.Success);

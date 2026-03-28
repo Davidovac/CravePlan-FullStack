@@ -23,6 +23,9 @@ export default function RegisterPage() {
   const navigate = useNavigate();
   const { setUser } = useAuth();
   const { addToast } = useToast();
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [phoneNumber, setPhoneNumber] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -33,6 +36,16 @@ export default function RegisterPage() {
     event.preventDefault();
     setErrorMessage(null);
 
+    const trimmedFirstName = firstName.trim();
+    const trimmedLastName = lastName.trim();
+    const trimmedPhoneNumber = phoneNumber.trim();
+
+    if (!trimmedFirstName || !trimmedLastName) {
+      setErrorMessage("First name and last name are required.");
+      addToast("error", "First name and last name are required.");
+      return;
+    }
+
     if (password !== confirmPassword) {
       setErrorMessage("Passwords do not match.");
       addToast("error", "Passwords do not match.");
@@ -42,7 +55,14 @@ export default function RegisterPage() {
     setIsSubmitting(true);
 
     try {
-      const session = await registerUser({ email, password, confirmPassword });
+      const session = await registerUser({
+        email: email.trim(),
+        password,
+        confirmPassword,
+        firstName: trimmedFirstName,
+        lastName: trimmedLastName,
+        phoneNumber: trimmedPhoneNumber || undefined,
+      });
       setUser(session);
       addToast("success", "Account created! You can now sign in.");
       void navigate("/login");
@@ -79,6 +99,42 @@ export default function RegisterPage() {
         </div>
 
         <form className={styles.formCard} onSubmit={handleSubmit} noValidate>
+          <label className={styles.field}>
+            <span>First name</span>
+            <input
+              autoComplete="given-name"
+              name="firstName"
+              required
+              type="text"
+              value={firstName}
+              onChange={(event) => setFirstName(event.target.value)}
+            />
+          </label>
+
+          <label className={styles.field}>
+            <span>Last name</span>
+            <input
+              autoComplete="family-name"
+              name="lastName"
+              required
+              type="text"
+              value={lastName}
+              onChange={(event) => setLastName(event.target.value)}
+            />
+          </label>
+
+          <label className={styles.field}>
+            <span>Phone number</span>
+            <input
+              autoComplete="tel"
+              name="phoneNumber"
+              type="tel"
+              value={phoneNumber}
+              onChange={(event) => setPhoneNumber(event.target.value)}
+            />
+            <small className={styles.helperText}>Optional. Add a contact number if you want booking updates by phone.</small>
+          </label>
+
           <label className={styles.field}>
             <span>Email address</span>
             <input

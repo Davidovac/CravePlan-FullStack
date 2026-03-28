@@ -79,6 +79,19 @@ public sealed class AdminUserService : IAdminUserService
         return await GetByIdAsync(existingUser.Id);
     }
 
+    public async Task ActivateAsync(string id)
+    {
+        var user = await _userService.GetByIdAsync(id)
+            ?? throw new NotFoundException($"User '{id}' was not found.");
+
+        if (!user.IsDeactivated)
+        {
+            throw new BadRequestException($"User '{id}' is already active.");
+        }
+
+        await _userService.SetDeactivatedAsync(id, false);
+    }
+
     public async Task DeactivateAsync(string id)
     {
         var user = await _userService.GetByIdAsync(id)
@@ -98,14 +111,34 @@ public sealed class AdminUserService : IAdminUserService
         await _userService.SetDeactivatedAsync(id, true);
     }
 
+    public async Task DemoteToUserAsync(string id)
+    {
+        _ = await _userService.GetByIdAsync(id)
+            ?? throw new NotFoundException($"User '{id}' was not found.");
+
+        if (!await _userService.IsInRoleAsync(id, RoleNames.Owner))
+        {
+            throw new BadRequestException($"User '{id}' is not an owner.");
+        }
+
+        await _userService.RemoveRoleAsync(id, RoleNames.Owner);
+    }
+
     public async Task<OwnerDto> PromoteToOwnerAsync(string id)
     {
         var user = await _userService.GetByIdAsync(id)
             ?? throw new NotFoundException($"User '{id}' was not found.");
 
-        if (await _userService.IsInRoleAsync(id, RoleNames.Owner) || await _unitOfWork.Owners.GetByUserIdAsync(user.Id) is not null)
+        if (await _userService.IsInRoleAsync(id, RoleNames.Owner))
         {
             throw new ConflictException($"User '{id}' is already an owner.");
+        }
+
+        var existingOwner = await _ownerService.GetByUserIdAsync(user.Id);
+        if (existingOwner is not null)
+        {
+            await _userService.AssignRoleAsync(id, RoleNames.Owner);
+            return existingOwner;
         }
 
         return await _ownerService.CreateAsync(id);

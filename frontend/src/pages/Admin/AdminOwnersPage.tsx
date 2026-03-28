@@ -133,6 +133,7 @@ export default function AdminOwnersPage() {
               <button
                 key={owner.id}
                 className={owner.id === selectedOwnerId ? "admin-list__item admin-list__item--active" : "admin-list__item"}
+                title={`${owner.firstName} ${owner.lastName} (${owner.email})`}
                 type="button"
                 onClick={() => setSelectedOwnerId(owner.id)}
               >
@@ -149,7 +150,7 @@ export default function AdminOwnersPage() {
               <div>
                 <p className="admin-section-eyebrow">Selected owner</p>
                 <h3>{selectedOwner.firstName} {selectedOwner.lastName}</h3>
-                <p>{selectedOwner.email}</p>
+                <p title={selectedOwner.email}>{selectedOwner.email}</p>
               </div>
 
               <form className="admin-form" onSubmit={handleAssignPlan}>

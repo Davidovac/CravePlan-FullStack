@@ -34,6 +34,9 @@ public sealed class AuthControllerTests
 
         var response = await client.PostAsJsonAsync("/api/auth/register", new
         {
+            firstName = "Jane",
+            lastName = "Doe",
+            phoneNumber = "+38160123456",
             email = "jane@example.com",
             password = "SecurePass1!",
             confirmPassword = "SecurePass1!",
@@ -62,6 +65,8 @@ public sealed class AuthControllerTests
 
         var response = await client.PostAsJsonAsync("/api/auth/register", new
         {
+            firstName = "Jane",
+            lastName = "Doe",
             email = "jane@example.com",
             password = "SecurePass1!",
             confirmPassword = "OtherPass1!",
@@ -84,6 +89,9 @@ public sealed class AuthControllerTests
 
         var response = await client.PostAsJsonAsync("/api/auth/register", new
         {
+            firstName = "",
+            lastName = "",
+            phoneNumber = "",
             email = "",
             password = "",
             confirmPassword = "",

@@ -1,7 +1,7 @@
 import { FormEvent, useEffect, useState } from "react";
 import { useDebounce } from "@/hooks/useDebounce";
 import { useToast } from "@/contexts/ToastContext";
-import { createUser, deactivateUser, getUsers, promoteToOwner, updateUser } from "@/services/adminService";
+import { activateUser, createUser, deactivateUser, demoteToUser, getUsers, promoteToOwner, updateUser } from "@/services/adminService";
 import type { CreateUserInviteDto, UpdateUserDto, UserDto } from "@/types";
 
 function readErrorMessage(error: unknown) {
@@ -107,25 +107,43 @@ export default function AdminUsersPage() {
     }
   }
 
-  async function handlePromote(user: UserDto) {
+  async function handleOwnerRoleToggle(user: UserDto) {
+    const isOwner = user.roles.includes("Owner");
+
     try {
-      await promoteToOwner(user.id);
-      addToast("success", `${user.email} is now an owner.`);
+      if (isOwner) {
+        await demoteToUser(user.id);
+        addToast("success", `${user.email} was demoted to user.`);
+      } else {
+        await promoteToOwner(user.id);
+        addToast("success", `${user.email} is now an owner.`);
+      }
+
       await loadUsers(debouncedQuery);
     } catch (error) {
       addToast("error", readErrorMessage(error));
     }
   }
 
-  async function handleDeactivate(user: UserDto) {
-    const confirmed = window.confirm(`Deactivate ${user.email}?`);
-    if (!confirmed) {
-      return;
+  async function handleDeactivationToggle(user: UserDto) {
+    const isDeactivated = user.isDeactivated;
+
+    if (!isDeactivated) {
+      const confirmed = window.confirm(`Deactivate ${user.email}?`);
+      if (!confirmed) {
+        return;
+      }
     }
 
     try {
-      await deactivateUser(user.id);
-      addToast("success", `${user.email} was deactivated.`);
+      if (isDeactivated) {
+        await activateUser(user.id);
+        addToast("success", `${user.email} was activated.`);
+      } else {
+        await deactivateUser(user.id);
+        addToast("success", `${user.email} was deactivated.`);
+      }
+
       await loadUsers(debouncedQuery);
     } catch (error) {
       addToast("error", readErrorMessage(error));
@@ -173,20 +191,28 @@ export default function AdminUsersPage() {
                 <tbody>
                   {users.map((user) => (
                     <tr key={user.id}>
-                      <td>
+                      <td title={`${user.firstName} ${user.lastName}`.trim()}>
                         <button className="admin-link-button" type="button" onClick={() => handleSelectUser(user)}>
                           {user.firstName} {user.lastName}
                         </button>
                       </td>
-                      <td>{user.email}</td>
+                      <td title={user.email}>{user.email}</td>
                       <td>{user.roles.join(", ")}</td>
                       <td>{user.isDeactivated ? "Deactivated" : "Active"}</td>
                       <td className="admin-actions-cell">
-                        <button className="admin-action-button" type="button" onClick={() => handlePromote(user)}>
-                          Promote
+                        <button
+                          className={user.roles.includes("Owner") ? "admin-action-button admin-action-button--demote" : "admin-action-button"}
+                          type="button"
+                          onClick={() => handleOwnerRoleToggle(user)}
+                        >
+                          {user.roles.includes("Owner") ? "Demote" : "Promote"}
                         </button>
-                        <button className="admin-action-button admin-action-button--ghost" type="button" onClick={() => handleDeactivate(user)}>
-                          Deactivate
+                        <button
+                          className={user.isDeactivated ? "admin-action-button admin-action-button--success" : "admin-action-button admin-action-button--danger"}
+                          type="button"
+                          onClick={() => handleDeactivationToggle(user)}
+                        >
+                          {user.isDeactivated ? "Activate" : "Deactivate"}
                         </button>
                       </td>
                     </tr>

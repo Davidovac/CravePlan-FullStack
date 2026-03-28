@@ -1,9 +1,12 @@
 import Header from "@/components/Header/Header";
 import SearchBar from "@/components/SearchBar/SearchBar";
+import AdminPanelIcon from "@/components/icons/AdminPanelIcon";
 import FavouritesIcon from "@/components/icons/FavouritesIcon";
 import ThemeToggleIcon from "@/components/icons/ThemeToggleIcon";
+import { useAuth } from "@/contexts/AuthContext";
 import type { NavLink, UtilityControl } from "@/types/navigation";
 import { useState } from "react";
+import { useNavigate } from "react-router";
 import styles from "./HomePage.module.scss";
 
 const navLinks: NavLink[] = [
@@ -13,6 +16,8 @@ const navLinks: NavLink[] = [
 ];
 
 export default function HomePage() {
+  const navigate = useNavigate();
+  const { user } = useAuth();
   const [searchQuery, setSearchQuery] = useState("");
 
   const utilityControls: UtilityControl[] = [
@@ -29,6 +34,15 @@ export default function HomePage() {
       onClick: () => {},
     },
   ];
+
+  if (user?.role === "Administrator") {
+    utilityControls.push({
+      id: "admin-panel",
+      ariaLabel: "Admin panel",
+      icon: <AdminPanelIcon />,
+      onClick: () => navigate("/admin"),
+    });
+  }
 
   return (
     <div className={styles.page}>

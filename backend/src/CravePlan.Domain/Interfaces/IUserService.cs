@@ -2,7 +2,12 @@ namespace CravePlan.Domain.Interfaces;
 
 public interface IUserService
 {
-    Task<(bool Success, string? UserId, IEnumerable<string>? Errors)> RegisterAsync(string email, string password, string firstName = "", string lastName = "");
+    Task<(bool Success, string? UserId, IEnumerable<string>? Errors)> RegisterAsync(
+        string email,
+        string password,
+        string firstName = "",
+        string lastName = "",
+        string? phoneNumber = null);
 
     Task<(bool Success, string? UserId, string? Role, string? Error)> ValidateLoginAsync(string email, string password);
 
@@ -15,6 +20,8 @@ public interface IUserService
     Task<IReadOnlyList<string>> GetRolesAsync(string userId);
 
     Task AssignRoleAsync(string userId, string roleName);
+
+    Task RemoveRoleAsync(string userId, string roleName);
 
     Task<bool> IsInRoleAsync(string userId, string roleName);
 
