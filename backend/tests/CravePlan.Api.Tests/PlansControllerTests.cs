@@ -88,6 +88,89 @@ public sealed class PlansControllerTests
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
     }
 
+    [Fact]
+    public async Task Anonymous_CanGetActivePlans()
+    {
+        var planService = Substitute.For<IPlanService>();
+        planService.GetAllActiveAsync().Returns([
+            new PlanDto
+            {
+                Id = Guid.NewGuid(),
+                Name = "Origin",
+                Description = "Starter",
+                MaxRestaurants = 1,
+                MaxMenusPerRestaurant = 2,
+                Price = 3000,
+                ReservationEnabled = true,
+                TrialDays = 7,
+                IsActive = true,
+                CreatedAt = DateTime.UtcNow,
+            },
+            new PlanDto
+            {
+                Id = Guid.NewGuid(),
+                Name = "Rising Force",
+                Description = "Growth",
+                MaxRestaurants = 3,
+                MaxMenusPerRestaurant = 3,
+                Price = 6000,
+                ReservationEnabled = true,
+                TrialDays = 14,
+                IsActive = true,
+                CreatedAt = DateTime.UtcNow,
+            },
+            new PlanDto
+            {
+                Id = Guid.NewGuid(),
+                Name = "Empire Builder",
+                Description = "Scale",
+                MaxRestaurants = 7,
+                MaxMenusPerRestaurant = 4,
+                Price = 11000,
+                ReservationEnabled = true,
+                TrialDays = 30,
+                IsActive = true,
+                CreatedAt = DateTime.UtcNow,
+            },
+        ]);
+
+        await using var factory = CreateFactory(planService);
+        using var client = factory.CreateHttpsClient();
+
+        var response = await client.GetAsync("/api/plans/active");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+        var plans = await response.Content.ReadFromJsonAsync<List<PlanDto>>();
+        Assert.NotNull(plans);
+        Assert.Equal(3, plans!.Count);
+        Assert.Collection(plans!,
+            plan =>
+            {
+                Assert.Equal("Origin", plan.Name);
+                Assert.Equal(3000, plan.Price);
+                Assert.Equal(7, plan.TrialDays);
+                Assert.Equal(1, plan.MaxRestaurants);
+                Assert.Equal(2, plan.MaxMenusPerRestaurant);
+            },
+            plan =>
+            {
+                Assert.Equal("Rising Force", plan.Name);
+                Assert.Equal(6000, plan.Price);
+                Assert.Equal(14, plan.TrialDays);
+                Assert.Equal(3, plan.MaxRestaurants);
+                Assert.Equal(3, plan.MaxMenusPerRestaurant);
+            },
+            plan =>
+            {
+                Assert.Equal("Empire Builder", plan.Name);
+                Assert.Equal(11000, plan.Price);
+                Assert.Equal(30, plan.TrialDays);
+                Assert.Equal(7, plan.MaxRestaurants);
+                Assert.Equal(4, plan.MaxMenusPerRestaurant);
+            });
+    }
+
     private static TestWebApplicationFactory CreateFactory(IPlanService planService)
     {
         return new TestWebApplicationFactory(services =>

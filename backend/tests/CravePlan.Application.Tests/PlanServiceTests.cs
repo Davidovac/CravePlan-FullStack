@@ -73,6 +73,35 @@ public sealed class PlanServiceTests
         await _unitOfWork.Received(1).CommitAsync();
     }
 
+    [Fact]
+    public async Task GetAllActiveAsync_ReturnsOnlyActivePlansInAscendingPriceOrder()
+    {
+        var service = CreateService();
+        var activeHigh = new Plan("Empire Builder", "High", 7, 4, 11000, true, 30, true);
+        var activeLow = new Plan("Origin", "Low", 1, 2, 3000, true, 7, true);
+        var activeMid = new Plan("Rising Force", "Mid", 3, 3, 6000, true, 14, true);
+
+        _planRepository.GetAllActiveAsync().Returns([activeLow, activeMid, activeHigh]);
+
+        var result = await service.GetAllActiveAsync();
+
+        Assert.Collection(result,
+            plan => Assert.Equal("Origin", plan.Name),
+            plan => Assert.Equal("Rising Force", plan.Name),
+            plan => Assert.Equal("Empire Builder", plan.Name));
+    }
+
+    [Fact]
+    public async Task GetAllActiveAsync_ReturnsEmptyCollection_WhenNoActivePlansExist()
+    {
+        var service = CreateService();
+        _planRepository.GetAllActiveAsync().Returns([]);
+
+        var result = await service.GetAllActiveAsync();
+
+        Assert.Empty(result);
+    }
+
     private PlanService CreateService()
     {
         return new PlanService(_unitOfWork, _mapper);

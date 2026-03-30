@@ -97,6 +97,24 @@ export interface ActiveOwnerPlanDto {
   effectiveFeatures: Record<string, unknown>;
 }
 
+export type SubscriptionStatus = "Trial" | "Active";
+
+export interface ActivePlanDto {
+  id: string;
+  planId: string;
+  planName: string;
+  status: SubscriptionStatus;
+  trialEndsAt: string | null;
+  startedAt: string;
+  maxRestaurants: number;
+  maxMenusPerRestaurant: number;
+}
+
+export interface OwnerPanelStatusDto {
+  hasActivePlan: boolean;
+  activePlan: ActivePlanDto | null;
+}
+
 export interface AddressDto {
   streetAndNumber: string;
   city: string;

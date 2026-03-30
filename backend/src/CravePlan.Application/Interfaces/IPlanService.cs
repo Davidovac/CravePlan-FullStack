@@ -6,6 +6,8 @@ public interface IPlanService
 {
     Task<IReadOnlyList<PlanDto>> GetAllAsync();
 
+    Task<IReadOnlyList<PlanDto>> GetAllActiveAsync();
+
     Task<PlanDto?> GetByIdAsync(Guid id);
 
     Task<PlanDto> CreateAsync(CreatePlanDto dto);

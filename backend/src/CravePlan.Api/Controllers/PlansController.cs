@@ -23,6 +23,13 @@ public sealed class PlansController : ControllerBase
         return Ok(await _planService.GetAllAsync());
     }
 
+    [AllowAnonymous]
+    [HttpGet("active")]
+    public async Task<ActionResult<IReadOnlyList<PlanDto>>> GetAllActive()
+    {
+        return Ok(await _planService.GetAllActiveAsync());
+    }
+
     [HttpGet("{id:guid}")]
     public async Task<ActionResult<PlanDto>> GetById(Guid id)
     {

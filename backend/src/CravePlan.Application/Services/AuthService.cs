@@ -39,14 +39,14 @@ public sealed class AuthService : IAuthService
         await _unitOfWork.Customers.AddAsync(new Customer(registerResult.UserId));
         await _unitOfWork.CommitAsync();
 
-        var token = _tokenService.GenerateToken(registerResult.UserId, dto.Email, RoleNames.Customer);
+        var token = _tokenService.GenerateToken(registerResult.UserId, dto.Email, [RoleNames.Customer]);
 
         return new AuthResultDto
         {
             Success = true,
             UserId = registerResult.UserId,
             Email = dto.Email,
-            Role = RoleNames.Customer,
+            Roles = [RoleNames.Customer],
             Token = token,
         };
     }
@@ -59,14 +59,15 @@ public sealed class AuthService : IAuthService
             return Failure("Invalid email or password.");
         }
 
-        var token = _tokenService.GenerateToken(loginResult.UserId, dto.Email, loginResult.Role);
+        var roles = await _userService.GetRolesAsync(loginResult.UserId);
+        var token = _tokenService.GenerateToken(loginResult.UserId, dto.Email, roles);
 
         return new AuthResultDto
         {
             Success = true,
             UserId = loginResult.UserId,
             Email = dto.Email,
-            Role = loginResult.Role,
+            Roles = roles,
             Token = token,
         };
     }

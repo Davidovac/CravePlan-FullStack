@@ -1,4 +1,5 @@
 using System.Text;
+using Npgsql;
 using AutoMapper;
 using CravePlan.Application.Mapping;
 using CravePlan.Application.Common;
@@ -32,6 +33,11 @@ if (string.IsNullOrWhiteSpace(jwtSecret) || jwtSecret.Length < 32)
 	}
 }
 
+var npgsqlDataSourceBuilder = new NpgsqlDataSourceBuilder(connectionString)
+    .EnableDynamicJson();
+
+var npgsqlDataSource = npgsqlDataSourceBuilder.Build();
+
 builder.Services.AddControllers()
 	.ConfigureApiBehaviorOptions(options =>
 	{
@@ -45,7 +51,7 @@ builder.Services.AddControllers()
 			return new UnprocessableEntityObjectResult(details);
 		};
 	});
-builder.Services.AddDbContext<ApplicationDbContext>(options => options.UseNpgsql(connectionString, npgsqlOptions => npgsqlOptions.UseNetTopologySuite()));
+builder.Services.AddDbContext<ApplicationDbContext>(options => options.UseNpgsql(npgsqlDataSource, npgsqlOptions => npgsqlOptions.UseNetTopologySuite()));
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 	{
 		options.Password.RequiredLength = 8;
@@ -111,6 +117,7 @@ builder.Services.AddScoped<ICustomerService, CustomerService>();
 builder.Services.AddScoped<IOwnerService, OwnerService>();
 builder.Services.AddScoped<IPlanService, PlanService>();
 builder.Services.AddScoped<IOwnerPlanService, OwnerPlanService>();
+builder.Services.AddScoped<IOwnerPanelService, OwnerPanelService>();
 builder.Services.AddScoped<IRestaurantService, RestaurantService>();
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 builder.Services.AddScoped<IUserService, IdentityUserService>();

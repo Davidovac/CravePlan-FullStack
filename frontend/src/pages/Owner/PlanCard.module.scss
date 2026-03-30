@@ -1,0 +1,134 @@
+.card {
+  display: grid;
+  gap: 1.4rem;
+  padding: 1.75rem;
+  border-radius: $radius-card;
+  background:
+    linear-gradient(180deg, rgba($color-surface, 0.98), rgba($color-surface, 0.92)),
+    linear-gradient(135deg, rgba($color-primary, 0.08), rgba($color-accent, 0.08));
+  box-shadow: $shadow-card;
+  border: 1px solid rgba($color-secondary, 0.08);
+}
+
+.header {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.eyebrow {
+  margin: 0;
+  color: rgba($color-secondary, 0.68);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.name {
+  margin: 0;
+  color: $color-secondary;
+  font-size: clamp(1.7rem, 3vw, 2.25rem);
+  line-height: 1;
+}
+
+.description {
+  margin: 0;
+  color: rgba($color-text, 0.82);
+  line-height: 1.65;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.priceBlock {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.price {
+  color: $color-secondary;
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.priceSuffix {
+  color: rgba($color-text, 0.68);
+  font-size: 0.95rem;
+}
+
+.trialPill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.5rem 0.9rem;
+  border-radius: $radius-pill;
+  background: rgba($color-accent, 0.12);
+  color: $color-accent;
+  font-weight: 700;
+}
+
+.limits {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.9rem;
+  margin: 0;
+}
+
+.limitItem {
+  padding: 0.9rem 1rem;
+  border-radius: 18px;
+  background: rgba($color-background, 0.92);
+}
+
+.limitItem dt {
+  margin: 0 0 0.35rem;
+  color: rgba($color-text, 0.68);
+  font-size: 0.85rem;
+}
+
+.limitItem dd {
+  margin: 0;
+  color: $color-secondary;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.subscribeButton {
+  justify-self: start;
+  border: 0;
+  border-radius: $radius-pill;
+  padding: 0.95rem 1.25rem;
+  background: $color-primary;
+  color: $color-surface;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 16px 30px rgba($color-primary, 0.22);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
+}
+
+.subscribeButton:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 22px 36px rgba($color-primary, 0.28);
+}
+
+.subscribeButton:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+@media (max-width: 768px) {
+  .limits {
+    grid-template-columns: 1fr;
+  }
+
+  .subscribeButton {
+    width: 100%;
+    justify-self: stretch;
+  }
+}

@@ -21,7 +21,7 @@ public sealed class AuthControllerTests
             Success = true,
             UserId = "user-1",
             Email = "jane@example.com",
-            Role = "Customer",
+            Roles = ["Customer"],
             Token = "jwt-token",
         });
 
@@ -110,7 +110,7 @@ public sealed class AuthControllerTests
             Success = true,
             UserId = "user-1",
             Email = "jane@example.com",
-            Role = "Customer",
+            Roles = ["Customer"],
             Token = "jwt-token",
         });
 
@@ -205,7 +205,7 @@ public sealed class AuthControllerTests
         Assert.NotNull(payload);
         Assert.Equal("user-1", payload!.UserId);
         Assert.Equal("user-1@example.com", payload.Email);
-        Assert.Equal("Customer", payload.Role);
+        Assert.Equal(["Customer"], payload.Roles);
     }
 
     [Fact]
@@ -244,6 +244,6 @@ public sealed class AuthControllerTests
 
         public string Email { get; init; } = string.Empty;
 
-        public string Role { get; init; } = string.Empty;
+        public IReadOnlyList<string>? Roles { get; init; } = [];
     }
 }

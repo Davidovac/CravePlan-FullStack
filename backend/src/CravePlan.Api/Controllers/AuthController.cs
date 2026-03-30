@@ -25,14 +25,14 @@ public sealed class AuthController : ControllerBase
     {
         var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
         var email = User.FindFirstValue(ClaimTypes.Email);
-        var role = User.FindFirstValue(ClaimTypes.Role);
+        var roles = User.FindAll(ClaimTypes.Role).Select(c => c.Value).ToList();
 
-        if (string.IsNullOrWhiteSpace(userId) || string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(role))
+        if (string.IsNullOrWhiteSpace(userId) || string.IsNullOrWhiteSpace(email) || roles.Count == 0)
         {
             return Unauthorized();
         }
 
-        return Ok(new { userId, email, role });
+        return Ok(new { userId, email, roles });
     }
 
     [HttpPost("register")]
@@ -51,7 +51,7 @@ public sealed class AuthController : ControllerBase
         {
             result.UserId,
             result.Email,
-            result.Role,
+            result.Roles,
         });
     }
 
@@ -71,7 +71,7 @@ public sealed class AuthController : ControllerBase
         {
             result.UserId,
             result.Email,
-            result.Role,
+            result.Roles,
         });
     }
 

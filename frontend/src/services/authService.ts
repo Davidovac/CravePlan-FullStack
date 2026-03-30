@@ -17,13 +17,13 @@ export interface LoginPayload {
 export interface AuthResponse {
   userId: string;
   email: string;
-  role: string;
+  roles: string[];
 }
 
 export interface AuthSession {
   userId: string;
   email: string;
-  role: string;
+  roles: string[];
 }
 
 export interface AuthError {

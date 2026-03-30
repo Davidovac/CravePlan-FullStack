@@ -23,6 +23,12 @@ public sealed class PlanService : IPlanService
         return plans.Select(_mapper.Map<PlanDto>).ToArray();
     }
 
+    public async Task<IReadOnlyList<PlanDto>> GetAllActiveAsync()
+    {
+        var plans = await _unitOfWork.Plans.GetAllActiveAsync();
+        return plans.Select(_mapper.Map<PlanDto>).ToArray();
+    }
+
     public async Task<PlanDto?> GetByIdAsync(Guid id)
     {
         var plan = await _unitOfWork.Plans.GetByIdAsync(id);

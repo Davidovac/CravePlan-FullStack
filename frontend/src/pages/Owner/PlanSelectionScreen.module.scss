@@ -1,0 +1,61 @@
+.selectionShell {
+  display: grid;
+  gap: 2rem;
+}
+
+.hero {
+  display: grid;
+  gap: 0.9rem;
+  max-width: 46rem;
+}
+
+.hero h1,
+.emptyState h1 {
+  margin: 0;
+  color: $color-secondary;
+  font-size: clamp(2.4rem, 5vw, 4.5rem);
+  line-height: 0.95;
+}
+
+.hero p,
+.emptyState p {
+  margin: 0;
+  color: rgba($color-text, 0.78);
+  line-height: 1.7;
+}
+
+.eyebrow {
+  margin: 0;
+  color: $color-primary;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.grid {
+  display: grid;
+  gap: 1.5rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.emptyState {
+  display: grid;
+  gap: 0.85rem;
+  padding: 2rem;
+  border-radius: $radius-card;
+  background: rgba($color-surface, 0.94);
+  box-shadow: $shadow-card;
+}
+
+@media (max-width: 1100px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}

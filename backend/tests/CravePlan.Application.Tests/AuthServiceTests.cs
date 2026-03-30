@@ -35,13 +35,13 @@ public sealed class AuthServiceTests
 
         _userService.RegisterAsync(request.Email, request.Password, request.FirstName, request.LastName, request.PhoneNumber)
             .Returns((true, "user-1", null as IEnumerable<string>));
-        _tokenService.GenerateToken("user-1", request.Email, RoleNames.Customer).Returns("jwt-token");
+        _tokenService.GenerateToken("user-1", request.Email, [RoleNames.Customer]).Returns("jwt-token");
 
         var result = await service.RegisterAsync(request);
 
         Assert.True(result.Success);
         Assert.Equal("user-1", result.UserId);
-        Assert.Equal(RoleNames.Customer, result.Role);
+        Assert.Equal([RoleNames.Customer], result.Roles);
         Assert.Equal("jwt-token", result.Token);
         await _userService.Received(1).RegisterAsync(request.Email, request.Password, request.FirstName, request.LastName, request.PhoneNumber);
         await _userService.Received(1).AssignRoleAsync("user-1", RoleNames.Customer);
@@ -65,7 +65,7 @@ public sealed class AuthServiceTests
 
         _userService.RegisterAsync(request.Email, request.Password, request.FirstName, request.LastName, null)
             .Returns((true, "user-1", null as IEnumerable<string>));
-        _tokenService.GenerateToken("user-1", request.Email, RoleNames.Customer).Returns("jwt-token");
+        _tokenService.GenerateToken("user-1", request.Email, [RoleNames.Customer]).Returns("jwt-token");
 
         var result = await service.RegisterAsync(request);
 
@@ -119,7 +119,7 @@ public sealed class AuthServiceTests
         var service = CreateService();
         _userService.ValidateLoginAsync("jane@example.com", "SecurePass1!")
             .Returns((true, "user-1", RoleNames.Customer, null));
-        _tokenService.GenerateToken("user-1", "jane@example.com", RoleNames.Customer).Returns("jwt-token");
+        _tokenService.GenerateToken("user-1", "jane@example.com", [RoleNames.Customer]).Returns("jwt-token");
 
         var result = await service.LoginAsync(new LoginRequestDto
         {
@@ -129,7 +129,7 @@ public sealed class AuthServiceTests
 
         Assert.True(result.Success);
         Assert.Equal("jwt-token", result.Token);
-        Assert.Equal(RoleNames.Customer, result.Role);
+        Assert.Equal([RoleNames.Customer], result.Roles);
     }
 
     [Fact]

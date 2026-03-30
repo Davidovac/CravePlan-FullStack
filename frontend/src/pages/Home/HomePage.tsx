@@ -2,6 +2,7 @@ import Header from "@/components/Header/Header";
 import SearchBar from "@/components/SearchBar/SearchBar";
 import AdminPanelIcon from "@/components/icons/AdminPanelIcon";
 import FavouritesIcon from "@/components/icons/FavouritesIcon";
+import OwnerPanelIcon from "@/components/icons/OwnerPanelIcon";
 import ThemeToggleIcon from "@/components/icons/ThemeToggleIcon";
 import { useAuth } from "@/contexts/AuthContext";
 import type { NavLink, UtilityControl } from "@/types/navigation";
@@ -35,12 +36,21 @@ export default function HomePage() {
     },
   ];
 
-  if (user?.role === "Administrator") {
+  if (user?.roles?.includes("Administrator")) {
     utilityControls.push({
       id: "admin-panel",
       ariaLabel: "Admin panel",
       icon: <AdminPanelIcon />,
       onClick: () => navigate("/admin"),
+    });
+  }
+
+  if (user?.roles?.includes("Owner")) {
+    utilityControls.push({
+      id: "owner-panel",
+      ariaLabel: "Owner panel",
+      icon: <OwnerPanelIcon />,
+      onClick: () => navigate("/owner"),
     });
   }
 

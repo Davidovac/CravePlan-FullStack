@@ -1,3 +1,4 @@
+using System.Data;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
@@ -16,7 +17,7 @@ public sealed class JwtTokenService : ITokenService
         _configuration = configuration;
     }
 
-    public string GenerateToken(string userId, string email, string role)
+    public string GenerateToken(string userId, string email, IEnumerable<string> roles)
     {
         var secretKey = _configuration["Jwt:SecretKey"]
             ?? throw new InvalidOperationException("Jwt:SecretKey is missing.");
@@ -24,12 +25,16 @@ public sealed class JwtTokenService : ITokenService
         var audience = _configuration["Jwt:Audience"] ?? "craveplan-spa";
         var expirationMinutes = _configuration.GetValue("Jwt:ExpirationMinutes", 1440);
 
-        var claims = new[]
+        var claims = new List<Claim>
         {
             new Claim(ClaimTypes.NameIdentifier, userId),
             new Claim(ClaimTypes.Email, email),
-            new Claim(ClaimTypes.Role, role),
         };
+
+        foreach (var role in roles ?? Array.Empty<string>())
+        {
+            claims.Add(new Claim(ClaimTypes.Role, role));
+        }
 
         var credentials = new SigningCredentials(
             new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secretKey)),

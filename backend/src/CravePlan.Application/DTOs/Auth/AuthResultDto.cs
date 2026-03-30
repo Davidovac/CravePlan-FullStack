@@ -8,7 +8,7 @@ public sealed class AuthResultDto
 
     public string? Email { get; init; }
 
-    public string? Role { get; init; }
+    public IReadOnlyList<string>? Roles { get; init; }
 
     public string? Token { get; init; }
 

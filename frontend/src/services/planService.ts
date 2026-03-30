@@ -6,6 +6,11 @@ export async function getPlans() {
   return response.data;
 }
 
+export async function getActivePlans() {
+  const response = await apiClient.get<PlanDto[]>("/plans/active");
+  return response.data;
+}
+
 export async function getPlanById(id: string) {
   const response = await apiClient.get<PlanDto>(`/plans/${id}`);
   return response.data;

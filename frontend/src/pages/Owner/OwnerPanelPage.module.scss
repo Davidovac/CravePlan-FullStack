@@ -1,0 +1,70 @@
+.page {
+  position: relative;
+  min-height: 100dvh;
+  overflow: hidden;
+  padding: 2rem 1.25rem 3rem;
+  background: $color-background;
+}
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at top left, rgba($color-primary, 0.16), transparent 32%),
+    radial-gradient(circle at bottom right, rgba($color-accent, 0.14), transparent 28%),
+    linear-gradient(180deg, rgba($color-background, 0.98), rgba($color-background, 1));
+}
+
+.content {
+  position: relative;
+  z-index: 1;
+  width: min(78rem, 100%);
+  margin: 0 auto;
+  padding-top: 5rem;
+}
+
+.loadingCard,
+.errorCard {
+  position: relative;
+  z-index: 1;
+  width: min(40rem, 100%);
+  margin: 5rem auto 0;
+  padding: 2rem;
+  border-radius: $radius-card;
+  background: rgba($color-surface, 0.95);
+  box-shadow: $shadow-card;
+}
+
+.errorCard {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.errorCard h1 {
+  margin: 0;
+  color: $color-secondary;
+}
+
+.errorCard p {
+  margin: 0;
+  color: rgba($color-text, 0.78);
+}
+
+.eyebrow {
+  color: $color-primary;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+@media (max-width: 768px) {
+  .page {
+    padding-inline: 1rem;
+    padding-bottom: 2rem;
+  }
+
+  .content {
+    padding-top: 3.5rem;
+  }
+}
