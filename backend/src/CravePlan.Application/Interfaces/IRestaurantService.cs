@@ -1,4 +1,5 @@
 using CravePlan.Application.DTOs.Restaurants;
+using Microsoft.AspNetCore.Http;
 
 namespace CravePlan.Application.Interfaces;
 
@@ -13,6 +14,10 @@ public interface IRestaurantService
     Task<RestaurantDetailDto> CreateAsync(Guid ownerId, CreateRestaurantDto dto);
 
     Task<RestaurantDetailDto?> UpdateAsync(Guid id, UpdateRestaurantDto dto);
+
+    Task<string> AddImageAsync(Guid restaurantId, IFormFile file, string ownerId);
+
+    Task RemoveImageAsync(Guid restaurantId, string imageUrl, string ownerId);
 
     Task<bool> PublishAsync(Guid id);
 

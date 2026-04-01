@@ -97,6 +97,45 @@ public sealed class Restaurant
 
     public IReadOnlyList<RestaurantTag> RestaurantTags => _restaurantTags;
 
+    public void SetTags(IEnumerable<RestaurantTag> tags)
+    {
+        ArgumentNullException.ThrowIfNull(tags);
+
+        var desired = tags.ToList();
+
+        var toRemove = _restaurantTags
+            .Where(existing => !desired.Any(d => AreSameTag(existing, d)))
+            .ToList();
+        foreach (var r in toRemove)
+        {
+            _restaurantTags.Remove(r);
+        }
+
+        var toAdd = desired
+            .Where(d => !_restaurantTags.Any(e => AreSameTag(e, d)))
+            .ToList();
+        foreach (var a in toAdd)
+        {
+            _restaurantTags.Add(a);
+        }
+    }
+
+    private static bool AreSameTag(RestaurantTag a, RestaurantTag b)
+    {
+        if (a.TagId.HasValue && b.TagId.HasValue)
+        {
+            return a.TagId.Value == b.TagId.Value;
+        }
+
+        if (a.CustomTagTypeId.HasValue && b.CustomTagTypeId.HasValue)
+        {
+            return a.CustomTagTypeId.Value == b.CustomTagTypeId.Value
+                && string.Equals(a.CustomValue?.Trim(), b.CustomValue?.Trim(), StringComparison.OrdinalIgnoreCase);
+        }
+
+        return false;
+    }
+
     public void Update(
         string name,
         string phoneNumber,

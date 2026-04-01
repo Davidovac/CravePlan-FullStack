@@ -9,6 +9,7 @@ using CravePlan.Api.Middleware;
 using CravePlan.Domain.Interfaces;
 using CravePlan.Infrastructure.Data;
 using CravePlan.Infrastructure.Identity;
+using CravePlan.Infrastructure.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -19,6 +20,21 @@ var builder = WebApplication.CreateBuilder(args);
 
 var connectionString = builder.Configuration.GetConnectionString("PostgreSQL")
 	?? throw new InvalidOperationException("Connection string 'PostgreSQL' is missing.");
+
+if (builder.Environment.IsEnvironment("Testing"))
+{
+	var testingConnectionStringBuilder = new NpgsqlConnectionStringBuilder(connectionString);
+	if (string.IsNullOrWhiteSpace(testingConnectionStringBuilder.Host))
+	{
+		testingConnectionStringBuilder.Host = "localhost";
+		testingConnectionStringBuilder.Port = 5432;
+		testingConnectionStringBuilder.Database = "test";
+		testingConnectionStringBuilder.Username = "test";
+		testingConnectionStringBuilder.Password = "test";
+		connectionString = testingConnectionStringBuilder.ConnectionString;
+	}
+}
+
 var jwtSecret = builder.Configuration["Jwt:SecretKey"];
 
 if (string.IsNullOrWhiteSpace(jwtSecret) || jwtSecret.Length < 32)
@@ -34,7 +50,8 @@ if (string.IsNullOrWhiteSpace(jwtSecret) || jwtSecret.Length < 32)
 }
 
 var npgsqlDataSourceBuilder = new NpgsqlDataSourceBuilder(connectionString)
-    .EnableDynamicJson();
+    .EnableDynamicJson()
+	.UseNetTopologySuite();
 
 var npgsqlDataSource = npgsqlDataSourceBuilder.Build();
 
@@ -51,7 +68,12 @@ builder.Services.AddControllers()
 			return new UnprocessableEntityObjectResult(details);
 		};
 	});
-builder.Services.AddDbContext<ApplicationDbContext>(options => options.UseNpgsql(npgsqlDataSource, npgsqlOptions => npgsqlOptions.UseNetTopologySuite()));
+builder.Services.AddDbContext<ApplicationDbContext>(options =>
+{
+	options.UseNpgsql(npgsqlDataSource, npgsqlOptions => npgsqlOptions.UseNetTopologySuite());
+    options.EnableSensitiveDataLogging(); // TEMP: shows parameter values
+    options.LogTo(Console.WriteLine, new[] { Microsoft.EntityFrameworkCore.Diagnostics.RelationalEventId.CommandExecuted });
+});
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 	{
 		options.Password.RequiredLength = 8;
@@ -119,9 +141,11 @@ builder.Services.AddScoped<IPlanService, PlanService>();
 builder.Services.AddScoped<IOwnerPlanService, OwnerPlanService>();
 builder.Services.AddScoped<IOwnerPanelService, OwnerPanelService>();
 builder.Services.AddScoped<IRestaurantService, RestaurantService>();
+builder.Services.AddScoped<ITagService, TagService>();
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 builder.Services.AddScoped<IUserService, IdentityUserService>();
 builder.Services.AddScoped<IEmailService, StubEmailService>();
+builder.Services.AddScoped<IImageStorageService, LocalImageStorageService>();
 builder.Services.AddScoped<ITokenService, JwtTokenService>();
 var mapperConfiguration = new MapperConfiguration(cfg =>
 {

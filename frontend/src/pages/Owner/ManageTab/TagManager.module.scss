@@ -1,0 +1,66 @@
+.wrapper {
+  display: grid;
+  gap: 0.875rem;
+}
+
+.addRow {
+  display: grid;
+  grid-template-columns: minmax(12rem, 14rem) minmax(0, 1fr) auto;
+  gap: 0.75rem;
+  align-items: start;
+}
+
+.addRow select,
+.addRow input,
+.addButton {
+  min-height: 2.5rem;
+  border-radius: 1rem;
+  border: 1px solid color-mix(in srgb, $color-primary 16%, transparent);
+  background: color-mix(in srgb, $color-surface 88%, white);
+  padding: 0 0.9rem;
+}
+
+.multiSelect {
+  display: grid;
+  gap: 0.625rem;
+}
+
+.tagList {
+  max-height: 11rem;
+  overflow-y: auto;
+  border: 1px solid color-mix(in srgb, $color-primary 12%, transparent);
+  border-radius: 1rem;
+  padding: 0.625rem;
+  background: white;
+}
+
+.tagOption {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.4rem 0;
+  color: $color-primary;
+}
+
+.addButton {
+  cursor: pointer;
+  color: white;
+  background: $color-primary;
+  min-width: 6.25rem;
+}
+
+.chipRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+}
+
+@media (max-width: 960px) {
+  .addRow {
+    grid-template-columns: 1fr;
+  }
+
+  .addButton {
+    width: 100%;
+  }
+}

@@ -1,4 +1,4 @@
-import { createContext, ReactNode, useContext, useState } from "react";
+import { createContext, ReactNode, useContext, useState, useCallback } from "react";
 import ToastContainer from "@/components/Toast/ToastContainer";
 
 export type Toast = {
@@ -20,16 +20,16 @@ type ToastProviderProps = {
 export function ToastProvider({ children }: ToastProviderProps) {
   const [toasts, setToasts] = useState<Toast[]>([]);
 
-  function removeToast(id: string) {
+  const removeToast = useCallback((id: string) => {
     setToasts((currentToasts) => currentToasts.filter((toast) => toast.id !== id));
-  }
+  }, []);
 
-  function addToast(type: Toast["type"], message: string) {
+  const addToast = useCallback((type: Toast["type"], message: string) => {
     setToasts((currentToasts) => {
       const nextToasts = [...currentToasts, { id: crypto.randomUUID(), type, message }];
       return nextToasts.slice(-5);
     });
-  }
+  }, []);
 
   return (
     <ToastContext.Provider value={{ addToast }}>

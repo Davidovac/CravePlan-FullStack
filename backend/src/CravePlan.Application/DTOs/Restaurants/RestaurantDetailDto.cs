@@ -38,5 +38,7 @@ public sealed class RestaurantDetailDto
 
     public DateTime CreatedAt { get; init; }
 
+    public IReadOnlyList<RestaurantTagDto> Tags { get; init; } = [];
+
     public WorkScheduleDto? WorkSchedule { get; init; }
 }

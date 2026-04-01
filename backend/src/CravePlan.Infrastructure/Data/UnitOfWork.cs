@@ -1,5 +1,6 @@
 using CravePlan.Domain.Interfaces;
 using CravePlan.Infrastructure.Data.Repositories;
+using Microsoft.EntityFrameworkCore;
 
 namespace CravePlan.Infrastructure.Data;
 

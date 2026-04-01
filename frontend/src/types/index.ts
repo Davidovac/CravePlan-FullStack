@@ -174,7 +174,21 @@ export interface RestaurantDetailDto {
   isSuspended: boolean;
   reservationEnabled: boolean;
   createdAt: string;
+  tags: RestaurantTagDto[];
   workSchedule: WorkScheduleDto | null;
+}
+
+export interface RestaurantTagDto {
+  tagId: string | null;
+  tagName: string | null;
+  tagTypeId: string;
+  tagTypeName: string;
+  customValue: string | null;
+}
+
+export interface UpdateCustomTagDto {
+  tagTypeId: string;
+  value: string;
 }
 
 export interface CreateRestaurantDto {
@@ -190,7 +204,10 @@ export interface CreateRestaurantDto {
   coordinates?: CoordinatesDto | null;
 }
 
-export interface UpdateRestaurantDto extends CreateRestaurantDto {}
+export interface UpdateRestaurantDto extends CreateRestaurantDto {
+  tagIds: string[];
+  customTags: UpdateCustomTagDto[];
+}
 
 export type TablePlacement = "Indoor" | "Bar" | "Terrace" | "Patio" | "Rooftop" | "Outdoor" | "PrivateRoom" | "Lounge";
 

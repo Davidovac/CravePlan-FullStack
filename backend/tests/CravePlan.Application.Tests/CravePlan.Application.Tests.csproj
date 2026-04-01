@@ -23,6 +23,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\CravePlan.Application\CravePlan.Application.csproj" />
+    <ProjectReference Include="..\..\src\CravePlan.Infrastructure\CravePlan.Infrastructure.csproj" />
   </ItemGroup>
 
 </Project>

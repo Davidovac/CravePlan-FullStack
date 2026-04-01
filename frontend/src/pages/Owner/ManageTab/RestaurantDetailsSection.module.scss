@@ -1,0 +1,115 @@
+.section {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.sectionHeader,
+.subsectionHeader {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.8rem;
+}
+
+.sectionHeader h2,
+.subsectionHeader h3 {
+  margin: 0.25rem 0 0;
+  color: $color-primary;
+}
+
+.eyebrow {
+  margin: 0;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 0.74rem;
+  color: rgba(15, 23, 42, 0.56);
+}
+
+.saveButton {
+  min-height: 2.5rem;
+  min-width: 7.5rem;
+  border: 0;
+  border-radius: 1rem;
+  background: $color-primary;
+  color: white;
+  cursor: pointer;
+  padding: 0 1.1rem;
+}
+
+.saveButton:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.fieldsGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.field {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.field span {
+  color: $color-primary;
+  font-weight: 600;
+}
+
+.field input,
+.field textarea {
+  width: 100%;
+  border-radius: 1rem;
+  border: 1px solid color-mix(in srgb, $color-primary 16%, transparent);
+  background: color-mix(in srgb, $color-surface 88%, white);
+  padding: 0.75rem 0.95rem;
+  color: rgba(15, 23, 42, 0.92);
+}
+
+.field input {
+  min-height: 2.75rem;
+}
+
+.field textarea {
+  min-height: 8.5rem;
+  resize: vertical;
+}
+
+.fieldWide {
+  grid-column: 1 / -1;
+}
+
+.toggleGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.toggleCard,
+.tagSection {
+  border: 1px solid color-mix(in srgb, $color-primary 12%, transparent);
+  border-radius: calc($radius-card - 0.125rem);
+  padding: 1rem;
+  background: color-mix(in srgb, $color-surface 92%, white);
+}
+
+.toggleCard {
+  display: grid;
+  gap: 0.625rem;
+}
+
+.toggleCard p,
+.subsectionHeader p {
+  margin: 0;
+  color: rgba(15, 23, 42, 0.66);
+  line-height: 1.45;
+}
+
+@media (max-width: 960px) {
+  .fieldsGrid,
+  .toggleGrid {
+    grid-template-columns: 1fr;
+  }
+}

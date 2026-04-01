@@ -1,6 +1,7 @@
 using CravePlan.Application.Common;
 using CravePlan.Application.DTOs.Restaurants;
 using CravePlan.Application.Interfaces;
+using CravePlan.Domain.Exceptions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -64,6 +65,45 @@ public sealed class RestaurantsController : ControllerBase
 
         var restaurant = await _restaurantService.CreateAsync(ownerId.Value, dto);
         return CreatedAtAction(nameof(GetById), new { id = restaurant.Id }, restaurant);
+    }
+
+    [Authorize(Policy = "OwnerOnly")]
+    [RequestSizeLimit(5_242_880)]
+    [HttpPost("{id:guid}/images")]
+    public async Task<IActionResult> UploadImage(Guid id, [FromForm] IFormFile? file)
+    {
+        if (file is null || file.Length == 0)
+        {
+            throw new BadRequestException("An image file is required.");
+        }
+
+        var userId = ResolveCurrentUserId();
+        if (string.IsNullOrWhiteSpace(userId))
+        {
+            return Forbid();
+        }
+
+        var imageUrl = await _restaurantService.AddImageAsync(id, file, userId);
+        return Ok(new { imageUrl });
+    }
+
+    [Authorize(Policy = "OwnerOnly")]
+    [HttpDelete("{id:guid}/images")]
+    public async Task<IActionResult> DeleteImage(Guid id, [FromBody] RemoveImageDto dto)
+    {
+        if (string.IsNullOrWhiteSpace(dto.ImageUrl))
+        {
+            throw new BadRequestException("ImageUrl is required.");
+        }
+
+        var userId = ResolveCurrentUserId();
+        if (string.IsNullOrWhiteSpace(userId))
+        {
+            return Forbid();
+        }
+
+        await _restaurantService.RemoveImageAsync(id, dto.ImageUrl, userId);
+        return NoContent();
     }
 
     [Authorize]
@@ -186,7 +226,7 @@ public sealed class RestaurantsController : ControllerBase
 
     private Guid? ResolveCurrentOwnerId()
     {
-        var userId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+        var userId = ResolveCurrentUserId();
         if (string.IsNullOrWhiteSpace(userId))
         {
             return null;
@@ -198,7 +238,7 @@ public sealed class RestaurantsController : ControllerBase
 
     private async Task<Guid?> ResolveCurrentOwnerIdAsync()
     {
-        var userId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+        var userId = ResolveCurrentUserId();
         if (string.IsNullOrWhiteSpace(userId))
         {
             return null;
@@ -206,5 +246,10 @@ public sealed class RestaurantsController : ControllerBase
 
         var owner = await _ownerService.GetByUserIdAsync(userId);
         return owner?.Id;
+    }
+
+    private string? ResolveCurrentUserId()
+    {
+        return User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
     }
 }

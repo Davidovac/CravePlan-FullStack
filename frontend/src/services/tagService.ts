@@ -16,6 +16,11 @@ export async function getTags(active?: boolean) {
   return response.data;
 }
 
+export async function getTagsByType(tagTypeId: string) {
+  const response = await apiClient.get<TagDto[]>(`/tags/by-type/${tagTypeId}`);
+  return response.data;
+}
+
 export async function createTag(dto: CreateTagDto) {
   const response = await apiClient.post<TagDto>("/tags", dto);
   return response.data;

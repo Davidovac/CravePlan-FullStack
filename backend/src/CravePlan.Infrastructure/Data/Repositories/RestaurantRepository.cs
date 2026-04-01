@@ -16,6 +16,11 @@ public sealed class RestaurantRepository : GenericRepository<Restaurant>, IResta
         return await DbContext.Restaurants
             .Include(restaurant => restaurant.WorkSchedule)
                 .ThenInclude(workSchedule => workSchedule.Entries)
+            .Include(restaurant => restaurant.RestaurantTags)
+                .ThenInclude(restaurantTag => restaurantTag.Tag)
+                    .ThenInclude(tag => tag!.TagType)
+            .Include(restaurant => restaurant.RestaurantTags)
+                .ThenInclude(restaurantTag => restaurantTag.CustomTagType)
             .SingleOrDefaultAsync(restaurant => restaurant.Id == id);
     }
 
@@ -24,6 +29,11 @@ public sealed class RestaurantRepository : GenericRepository<Restaurant>, IResta
         return await DbContext.Restaurants
             .Include(restaurant => restaurant.WorkSchedule)
                 .ThenInclude(workSchedule => workSchedule.Entries)
+            .Include(restaurant => restaurant.RestaurantTags)
+                .ThenInclude(restaurantTag => restaurantTag.Tag)
+                    .ThenInclude(tag => tag!.TagType)
+            .Include(restaurant => restaurant.RestaurantTags)
+                .ThenInclude(restaurantTag => restaurantTag.CustomTagType)
             .ToListAsync();
     }
 
@@ -38,6 +48,11 @@ public sealed class RestaurantRepository : GenericRepository<Restaurant>, IResta
         return await DbContext.Restaurants
             .Include(restaurant => restaurant.WorkSchedule)
                 .ThenInclude(workSchedule => workSchedule.Entries)
+            .Include(restaurant => restaurant.RestaurantTags)
+                .ThenInclude(restaurantTag => restaurantTag.Tag)
+                    .ThenInclude(tag => tag!.TagType)
+            .Include(restaurant => restaurant.RestaurantTags)
+                .ThenInclude(restaurantTag => restaurantTag.CustomTagType)
             .Where(restaurant => restaurant.IsPublished && !restaurant.IsSuspended)
             .OrderBy(restaurant => restaurant.Name)
             .Skip(skip)

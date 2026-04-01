@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { ActivePlanDto } from "@/types";
+import ManageTab from "./ManageTab/ManageTab";
 import styles from "./OwnerDashboard.module.scss";
 
 type OwnerDashboardProps = {
@@ -46,7 +47,7 @@ export default function OwnerDashboard({ activePlan }: OwnerDashboardProps) {
       </nav>
 
       <section className={styles.panel}>
-        {activeTab === "manage" ? <div className={styles.placeholder} /> : <div className={styles.placeholder} />}
+        {activeTab === "manage" ? <ManageTab activePlan={activePlan} /> : <div className={styles.placeholder} />}
       </section>
     </section>
   );

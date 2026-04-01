@@ -32,6 +32,29 @@ export async function publishRestaurant(id: string) {
   await apiClient.post(`/restaurants/${id}/publish`);
 }
 
+export async function unpublishRestaurant(id: string) {
+  await apiClient.post(`/restaurants/${id}/unpublish`);
+}
+
+export async function uploadRestaurantImage(id: string, file: File) {
+  const formData = new FormData();
+  formData.append("file", file);
+
+  const response = await apiClient.post<{ imageUrl: string }>(`/restaurants/${id}/images`, formData, {
+    headers: {
+      "Content-Type": "multipart/form-data",
+    },
+  });
+
+  return response.data;
+}
+
+export async function deleteRestaurantImage(id: string, imageUrl: string) {
+  await apiClient.delete(`/restaurants/${id}/images`, {
+    data: { imageUrl },
+  });
+}
+
 export async function suspendRestaurant(id: string) {
   await apiClient.post(`/restaurants/${id}/suspend`);
 }

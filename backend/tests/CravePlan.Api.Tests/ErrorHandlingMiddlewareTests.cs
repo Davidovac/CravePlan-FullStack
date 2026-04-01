@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using System.Text.Json;
 using CravePlan.Api.Middleware;
 using CravePlan.Domain.Exceptions;
@@ -10,6 +11,7 @@ public sealed class ErrorHandlingMiddlewareTests
 {
     public static TheoryData<Exception, int, string> ExceptionCases => new()
     {
+        { new ValidationException("invalid"), StatusCodes.Status400BadRequest, "errors.bad-request" },
         { new NotFoundException("missing"), StatusCodes.Status404NotFound, "errors.not-found" },
         { new ForbiddenException("forbidden"), StatusCodes.Status403Forbidden, "errors.forbidden" },
         { new ConflictException("conflict"), StatusCodes.Status409Conflict, "errors.conflict" },

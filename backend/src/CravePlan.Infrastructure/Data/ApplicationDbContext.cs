@@ -219,7 +219,16 @@ public sealed class ApplicationDbContext : IdentityDbContext<ApplicationUser>
 
         builder.Entity<RestaurantTag>(entity =>
         {
-            entity.HasKey(restaurantTag => new { restaurantTag.RestaurantId, restaurantTag.TagId });
+            entity.ToTable("RestaurantTags", table => table.HasCheckConstraint(
+                "CK_RestaurantTags_StandardOrCustom",
+                "(\"TagId\" IS NOT NULL AND \"CustomTagTypeId\" IS NULL AND \"CustomValue\" IS NULL) OR (\"TagId\" IS NULL AND \"CustomTagTypeId\" IS NOT NULL AND \"CustomValue\" IS NOT NULL)"));
+            entity.HasKey(restaurantTag => restaurantTag.Id);
+            entity.Property(restaurantTag => restaurantTag.Id)
+                .HasDefaultValueSql("gen_random_uuid()");
+            entity.Property(restaurantTag => restaurantTag.CustomValue);
+            entity.HasIndex(restaurantTag => restaurantTag.RestaurantId);
+            entity.HasIndex(restaurantTag => restaurantTag.TagId);
+            entity.HasIndex(restaurantTag => restaurantTag.CustomTagTypeId);
             entity.HasOne(restaurantTag => restaurantTag.Restaurant)
                 .WithMany(r => r.RestaurantTags)
                 .HasForeignKey(restaurantTag => restaurantTag.RestaurantId)
@@ -227,6 +236,12 @@ public sealed class ApplicationDbContext : IdentityDbContext<ApplicationUser>
             entity.HasOne(restaurantTag => restaurantTag.Tag)
                 .WithMany()
                 .HasForeignKey(restaurantTag => restaurantTag.TagId)
+                .IsRequired(false)
+                .OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne(restaurantTag => restaurantTag.CustomTagType)
+                .WithMany()
+                .HasForeignKey(restaurantTag => restaurantTag.CustomTagTypeId)
+                .IsRequired(false)
                 .OnDelete(DeleteBehavior.Restrict);
         });
     }

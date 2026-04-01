@@ -1,0 +1,126 @@
+.wrapper {
+  display: grid;
+  gap: 0.875rem;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.header h3 {
+  margin: 0;
+  color: $color-primary;
+  font-size: 1rem;
+}
+
+.sliderControls {
+  display: flex;
+  gap: 0.625rem;
+}
+
+.sliderButton,
+.addTile {
+  min-height: 2.5rem;
+  border: 1px solid color-mix(in srgb, $color-primary 18%, transparent);
+  border-radius: 1rem;
+  background: color-mix(in srgb, $color-surface 82%, white);
+  color: $color-primary;
+}
+
+.sliderButton {
+  padding: 0 0.9rem;
+  cursor: pointer;
+}
+
+.sliderButton:disabled,
+.addTile:disabled,
+.removeButton:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.hiddenInput {
+  display: none;
+}
+
+.scroller {
+  display: flex;
+  gap: 0.875rem;
+  overflow-x: auto;
+  padding-bottom: 0.35rem;
+  scrollbar-width: thin;
+}
+
+.addTile,
+.tile {
+  flex: 0 0 8.75rem;
+  height: 7rem;
+}
+
+.addTile {
+  display: grid;
+  place-items: center;
+  gap: 0.25rem;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.04);
+}
+
+.plus {
+  font-size: 1.9rem;
+  line-height: 1;
+}
+
+.addLabel {
+  font-size: 0.9rem;
+}
+
+.tile {
+  position: relative;
+  border-radius: 1rem;
+  overflow: hidden;
+  border: 1px solid transparent;
+  background: color-mix(in srgb, $color-primary 6%, white);
+}
+
+.selected {
+  border-color: $color-primary;
+}
+
+.imageButton {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  background: none;
+}
+
+.imageButton img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.removeButton {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  width: 2rem;
+  border: 0;
+  padding-bottom: 0.2rem;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.72);
+  color: white;
+  font-size: 1.15rem;
+  cursor: pointer;
+}
+
+.imagesLinkLine {
+  flex-grow: 1;
+  height: 1px;
+  background: color-mix(in srgb, $color-primary 18%, transparent);
+}

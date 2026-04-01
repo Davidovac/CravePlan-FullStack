@@ -320,17 +320,35 @@ namespace CravePlan.Infrastructure.Data.Migrations
 
             modelBuilder.Entity("CravePlan.Domain.Entities.RestaurantTag", b =>
                 {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasDefaultValueSql("gen_random_uuid()");
+
+                    b.Property<Guid?>("CustomTagTypeId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("CustomValue")
+                        .HasColumnType("text");
+
                     b.Property<Guid>("RestaurantId")
                         .HasColumnType("uuid");
 
-                    b.Property<Guid>("TagId")
+                    b.Property<Guid?>("TagId")
                         .HasColumnType("uuid");
 
-                    b.HasKey("RestaurantId", "TagId");
+                    b.HasKey("Id");
+
+                    b.HasIndex("CustomTagTypeId");
+
+                    b.HasIndex("RestaurantId");
 
                     b.HasIndex("TagId");
 
-                    b.ToTable("RestaurantTags");
+                    b.ToTable("RestaurantTags", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_RestaurantTags_StandardOrCustom", "(\"TagId\" IS NOT NULL AND \"CustomTagTypeId\" IS NULL AND \"CustomValue\" IS NULL) OR (\"TagId\" IS NULL AND \"CustomTagTypeId\" IS NOT NULL AND \"CustomValue\" IS NOT NULL)");
+                        });
                 });
 
             modelBuilder.Entity("CravePlan.Domain.Entities.Table", b =>
@@ -827,6 +845,11 @@ namespace CravePlan.Infrastructure.Data.Migrations
 
             modelBuilder.Entity("CravePlan.Domain.Entities.RestaurantTag", b =>
                 {
+                    b.HasOne("CravePlan.Domain.Entities.TagType", "CustomTagType")
+                        .WithMany()
+                        .HasForeignKey("CustomTagTypeId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("CravePlan.Domain.Entities.Restaurant", "Restaurant")
                         .WithMany("RestaurantTags")
                         .HasForeignKey("RestaurantId")
@@ -836,8 +859,9 @@ namespace CravePlan.Infrastructure.Data.Migrations
                     b.HasOne("CravePlan.Domain.Entities.Tag", "Tag")
                         .WithMany()
                         .HasForeignKey("TagId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("CustomTagType");
 
                     b.Navigation("Restaurant");
 

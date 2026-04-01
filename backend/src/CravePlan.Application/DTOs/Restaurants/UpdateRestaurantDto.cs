@@ -23,6 +23,10 @@ public sealed class UpdateRestaurantDto
 
     public bool ReservationEnabled { get; init; } = true;
 
+    public IReadOnlyList<Guid> TagIds { get; init; } = [];
+
+    public IReadOnlyList<UpdateCustomTagDto> CustomTags { get; init; } = [];
+
     [Required]
     public AddressDto Address { get; init; } = new();
 
