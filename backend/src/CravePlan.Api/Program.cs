@@ -140,6 +140,7 @@ builder.Services.AddScoped<IOwnerService, OwnerService>();
 builder.Services.AddScoped<IPlanService, PlanService>();
 builder.Services.AddScoped<IOwnerPlanService, OwnerPlanService>();
 builder.Services.AddScoped<IOwnerPanelService, OwnerPanelService>();
+builder.Services.AddScoped<IMenuService, MenuService>();
 builder.Services.AddScoped<IRestaurantService, RestaurantService>();
 builder.Services.AddScoped<ITagService, TagService>();
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();

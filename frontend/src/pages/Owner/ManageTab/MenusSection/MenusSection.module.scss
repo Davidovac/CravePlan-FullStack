@@ -1,0 +1,28 @@
+.wrapper {
+  display: grid;
+  grid-template-columns: 14rem minmax(0, 1fr);
+  gap: 1rem;
+  min-height: 24rem;
+}
+
+.contentPane {
+  display: grid;
+  gap: 1rem;
+}
+
+.emptyState {
+  min-height: 12rem;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  border: 1px dashed color-mix(in srgb, $color-primary 28%, transparent);
+  border-radius: 1.25rem;
+  color: rgba(42, 42, 42, 0.76);
+  background: linear-gradient(135deg, color-mix(in srgb, $color-surface 96%, white), color-mix(in srgb, $color-background 88%, white));
+}
+
+@media (max-width: 960px) {
+  .wrapper {
+    grid-template-columns: 1fr;
+  }
+}

@@ -47,6 +47,58 @@ namespace CravePlan.Infrastructure.Data.Migrations
                     b.ToTable("Customers");
                 });
 
+            modelBuilder.Entity("CravePlan.Domain.Entities.DishImage", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("FileName")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("UploadedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Url")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("DishImages");
+                });
+
+            modelBuilder.Entity("CravePlan.Domain.Entities.DishImageAssignment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("DishImageId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("MenuId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("MenuItemId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Order")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DishImageId");
+
+                    b.HasIndex("MenuItemId");
+
+                    b.HasIndex("MenuId", "MenuItemId", "DishImageId")
+                        .IsUnique();
+
+                    b.ToTable("DishImageAssignments");
+                });
+
             modelBuilder.Entity("CravePlan.Domain.Entities.Menu", b =>
                 {
                     b.Property<Guid>("Id")
@@ -56,6 +108,11 @@ namespace CravePlan.Infrastructure.Data.Migrations
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("text");
+
+                    b.Property<bool>("PhotosPriority")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false);
 
                     b.Property<Guid>("RestaurantId")
                         .HasColumnType("uuid");
@@ -119,6 +176,11 @@ namespace CravePlan.Infrastructure.Data.Migrations
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("text");
+
+                    b.Property<int>("PriorityNumber")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0);
 
                     b.HasKey("Id");
 
@@ -712,6 +774,33 @@ namespace CravePlan.Infrastructure.Data.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("CravePlan.Domain.Entities.DishImageAssignment", b =>
+                {
+                    b.HasOne("CravePlan.Domain.Entities.DishImage", "DishImage")
+                        .WithMany("Assignments")
+                        .HasForeignKey("DishImageId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("CravePlan.Domain.Entities.Menu", "Menu")
+                        .WithMany("DishImageAssignments")
+                        .HasForeignKey("MenuId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("CravePlan.Domain.Entities.MenuItem", "MenuItem")
+                        .WithMany()
+                        .HasForeignKey("MenuItemId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("DishImage");
+
+                    b.Navigation("Menu");
+
+                    b.Navigation("MenuItem");
+                });
+
             modelBuilder.Entity("CravePlan.Domain.Entities.Menu", b =>
                 {
                     b.HasOne("CravePlan.Domain.Entities.Restaurant", "Restaurant")
@@ -963,8 +1052,15 @@ namespace CravePlan.Infrastructure.Data.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("CravePlan.Domain.Entities.DishImage", b =>
+                {
+                    b.Navigation("Assignments");
+                });
+
             modelBuilder.Entity("CravePlan.Domain.Entities.Menu", b =>
                 {
+                    b.Navigation("DishImageAssignments");
+
                     b.Navigation("Sections");
                 });
 

@@ -256,6 +256,7 @@ export interface MenuSectionDto {
   id: string;
   menuId: string;
   name: string;
+  priorityNumber: number;
   items: MenuItemDto[];
 }
 
@@ -263,6 +264,7 @@ export interface MenuDto {
   id: string;
   restaurantId: string;
   name: string;
+  photosPriority: boolean;
   sections: MenuSectionDto[];
 }
 
@@ -272,6 +274,45 @@ export interface CreateMenuDto {
 
 export interface CreateMenuSectionDto {
   name: string;
+}
+
+export interface DishImageDto {
+  id: string;
+  url: string;
+  fileName: string;
+  uploadedAt: string;
+}
+
+export interface DishImageAssignmentDto {
+  id: string;
+  menuId: string;
+  menuItemId: string;
+  menuItemName: string;
+  dishImage: DishImageDto;
+  order: number;
+}
+
+export interface UpdateMenuDto {
+  name?: string | null;
+  photosPriority?: boolean | null;
+}
+
+export interface UpdateMenuSectionDto {
+  name: string;
+}
+
+export interface ReorderSectionsDto {
+  sectionIds: string[];
+}
+
+export interface SaveMenuItemRowDto {
+  id?: string | null;
+  name: string;
+  price: number;
+}
+
+export interface SaveMenuItemsDto {
+  items: SaveMenuItemRowDto[];
 }
 
 export interface CreateMenuItemDto {

@@ -1,7 +1,9 @@
 node_modules/
 frontend/node_modules/
+dist/
 frontend/dist/
 build/
+coverage/
 backend/**/bin/
 backend/**/obj/
 backend/.vs/
@@ -14,5 +16,6 @@ backend/.vs/
 .DS_Store
 Thumbs.db
 *.tmp
-*.swp 
+*.swp
+ 
  

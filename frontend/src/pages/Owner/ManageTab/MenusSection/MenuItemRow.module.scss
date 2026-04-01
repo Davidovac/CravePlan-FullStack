@@ -1,0 +1,55 @@
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 8rem auto;
+  gap: 0.75rem;
+  align-items: end;
+}
+
+.field {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.field span {
+  font-size: 0.74rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: rgba(42, 42, 42, 0.58);
+}
+
+.field input {
+  min-height: 2.8rem;
+  border-radius: 0.95rem;
+  border: 1px solid color-mix(in srgb, $color-primary 16%, transparent);
+  padding: 0 0.9rem;
+}
+
+.priceField input {
+  text-align: right;
+  width: 100%;
+}
+
+.uploadButton {
+  min-height: 2.6rem;
+  padding: 0 0.95rem;
+  border-radius: $radius-pill;
+  border: 1px solid color-mix(in srgb, $color-accent 55%, transparent);
+  background: transparent;
+  color: $color-accent;
+  cursor: pointer;
+}
+
+.uploadButton:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.hiddenInput {
+  display: none;
+}
+
+@media (max-width: 820px) {
+  .row {
+    grid-template-columns: 1fr;
+  }
+}

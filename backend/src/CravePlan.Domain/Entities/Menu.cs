@@ -2,6 +2,7 @@ namespace CravePlan.Domain.Entities;
 
 public sealed class Menu
 {
+    private readonly List<DishImageAssignment> _dishImageAssignments = [];
     private readonly List<MenuSection> _sections = [];
 
     private Menu()
@@ -30,11 +31,20 @@ public sealed class Menu
 
     public string Name { get; private set; } = string.Empty;
 
+    public bool PhotosPriority { get; private set; }
+
     public IReadOnlyList<MenuSection> Sections => _sections;
+
+    public IReadOnlyList<DishImageAssignment> DishImageAssignments => _dishImageAssignments;
 
     public void Update(string name)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
         Name = name;
+    }
+
+    public void SetPhotosPriority(bool value)
+    {
+        PhotosPriority = value;
     }
 }

@@ -47,6 +47,41 @@ public sealed class LocalImageStorageService : IImageStorageService
         return $"/images/restaurant-uploads/{restaurantId}/{fileName}";
     }
 
+    public async Task<string> SaveDishImageAsync(IFormFile file, Guid menuId)
+    {
+        ArgumentNullException.ThrowIfNull(file);
+
+        var extension = Path.GetExtension(file.FileName).ToLowerInvariant();
+        if (!AllowedExtensions.Contains(extension, StringComparer.OrdinalIgnoreCase))
+        {
+            throw new ValidationException("Only .jpg, .jpeg, .png, and .webp files are allowed.");
+        }
+
+        if (file.Length > MaxFileSizeInBytes)
+        {
+            throw new ValidationException("Image files must be 5 MB or smaller.");
+        }
+
+        var dishImageDirectory = Path.Combine(_webRootPath, "images", "dish-uploads", menuId.ToString());
+        Directory.CreateDirectory(dishImageDirectory);
+
+        var extensionSafeName = Path.GetFileNameWithoutExtension(file.FileName);
+        var sanitizedStem = string.Join('-', extensionSafeName
+            .Split(Path.GetInvalidFileNameChars(), StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries));
+        if (string.IsNullOrWhiteSpace(sanitizedStem))
+        {
+            sanitizedStem = Guid.NewGuid().ToString("N");
+        }
+
+        var fileName = $"{sanitizedStem}-{Guid.NewGuid():N}{extension}";
+        var physicalPath = Path.Combine(dishImageDirectory, fileName);
+
+        await using var stream = File.Create(physicalPath);
+        await file.CopyToAsync(stream);
+
+        return $"/images/dish-uploads/{menuId}/{fileName}";
+    }
+
     public Task DeleteAsync(string imageUrl)
     {
         if (string.IsNullOrWhiteSpace(imageUrl))

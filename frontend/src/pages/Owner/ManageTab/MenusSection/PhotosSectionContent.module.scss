@@ -1,0 +1,35 @@
+.panel {
+  display: grid;
+  gap: 1rem;
+  padding: 1rem 1.1rem;
+  border-radius: 1.25rem;
+  background: color-mix(in srgb, $color-surface 94%, white);
+  box-shadow: $shadow-card;
+}
+
+.header h3 {
+  margin: 0.2rem 0 0;
+  color: $color-primary;
+}
+
+.eyebrow {
+  margin: 0;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 0.74rem;
+  color: rgba(42, 42, 42, 0.56);
+}
+
+.loading {
+  color: rgba(42, 42, 42, 0.66);
+}
+
+.checkboxRow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.checkboxRow input {
+  accent-color: $color-primary;
+}

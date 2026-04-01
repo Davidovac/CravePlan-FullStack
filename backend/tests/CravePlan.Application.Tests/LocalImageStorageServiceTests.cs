@@ -45,6 +45,20 @@ public sealed class LocalImageStorageServiceTests : IDisposable
         await service.DeleteAsync("/images/restaurant-uploads/missing/photo.webp");
     }
 
+    [Fact]
+    public async Task SaveDishImageAsync_CreatesPhysicalFileAndReturnsRelativeUrl()
+    {
+        var service = CreateService();
+        var menuId = Guid.NewGuid();
+        var file = CreateFormFile("dish.jpg", "dish-image");
+
+        var imageUrl = await service.SaveDishImageAsync(file, menuId);
+
+        var filePath = Path.Combine(_rootPath, imageUrl.TrimStart('/').Replace('/', Path.DirectorySeparatorChar));
+        Assert.StartsWith($"/images/dish-uploads/{menuId}/", imageUrl, StringComparison.Ordinal);
+        Assert.True(File.Exists(filePath));
+    }
+
     public void Dispose()
     {
         if (Directory.Exists(_rootPath))

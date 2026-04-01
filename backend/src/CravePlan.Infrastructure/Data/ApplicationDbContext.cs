@@ -14,6 +14,8 @@ public sealed class ApplicationDbContext : IdentityDbContext<ApplicationUser>
     }
 
     public DbSet<Customer> Customers => Set<Customer>();
+    public DbSet<DishImage> DishImages => Set<DishImage>();
+    public DbSet<DishImageAssignment> DishImageAssignments => Set<DishImageAssignment>();
     public DbSet<Menu> Menus => Set<Menu>();
     public DbSet<MenuItem> MenuItems => Set<MenuItem>();
     public DbSet<MenuSection> MenuSections => Set<MenuSection>();
@@ -163,16 +165,21 @@ public sealed class ApplicationDbContext : IdentityDbContext<ApplicationUser>
         {
             entity.HasKey(menu => menu.Id);
             entity.Property(menu => menu.Name).IsRequired();
+            entity.Property(menu => menu.PhotosPriority)
+                .HasDefaultValue(false);
             entity.HasOne(menu => menu.Restaurant)
                 .WithMany(r => r.Menus)
                 .HasForeignKey(menu => menu.RestaurantId)
                 .OnDelete(DeleteBehavior.Cascade);
+            entity.Navigation(menu => menu.DishImageAssignments).HasField("_dishImageAssignments");
         });
 
         builder.Entity<MenuSection>(entity =>
         {
             entity.HasKey(section => section.Id);
             entity.Property(section => section.Name).IsRequired();
+            entity.Property(section => section.PriorityNumber)
+                .HasDefaultValue(0);
             entity.HasOne(section => section.Menu)
                 .WithMany(m => m.Sections)
                 .HasForeignKey(section => section.MenuId)
@@ -196,6 +203,35 @@ public sealed class ApplicationDbContext : IdentityDbContext<ApplicationUser>
                 allergens.Property(allergen => allergen.Name);
                 allergens.Property(allergen => allergen.Ingredient);
             });
+        });
+
+        builder.Entity<DishImage>(entity =>
+        {
+            entity.HasKey(image => image.Id);
+            entity.Property(image => image.Url).IsRequired();
+            entity.Property(image => image.FileName).IsRequired();
+            entity.Property(image => image.UploadedAt).IsRequired();
+            entity.Navigation(image => image.Assignments).HasField("_assignments");
+        });
+
+        builder.Entity<DishImageAssignment>(entity =>
+        {
+            entity.HasKey(assignment => assignment.Id);
+            entity.Property(assignment => assignment.Order).IsRequired();
+            entity.HasIndex(assignment => new { assignment.MenuId, assignment.MenuItemId, assignment.DishImageId })
+                .IsUnique();
+            entity.HasOne(assignment => assignment.Menu)
+                .WithMany(menu => menu.DishImageAssignments)
+                .HasForeignKey(assignment => assignment.MenuId)
+                .OnDelete(DeleteBehavior.Cascade);
+            entity.HasOne(assignment => assignment.MenuItem)
+                .WithMany()
+                .HasForeignKey(assignment => assignment.MenuItemId)
+                .OnDelete(DeleteBehavior.Cascade);
+            entity.HasOne(assignment => assignment.DishImage)
+                .WithMany(image => image.Assignments)
+                .HasForeignKey(assignment => assignment.DishImageId)
+                .OnDelete(DeleteBehavior.Cascade);
         });
 
         builder.Entity<TagType>(entity =>

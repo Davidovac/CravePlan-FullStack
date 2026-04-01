@@ -1,12 +1,15 @@
 import { apiClient } from "@/services/axiosConfig";
 import type {
   CreateMenuDto,
-  CreateMenuItemDto,
   CreateMenuSectionDto,
+  DishImageAssignmentDto,
   MenuDto,
   MenuItemDto,
   MenuSectionDto,
-  UpdateMenuItemDto,
+  ReorderSectionsDto,
+  SaveMenuItemsDto,
+  UpdateMenuDto,
+  UpdateMenuSectionDto,
 } from "@/types";
 
 export async function getMenus(restaurantId: string) {
@@ -28,20 +31,48 @@ export async function createMenuSection(menuId: string, dto: CreateMenuSectionDt
   return response.data;
 }
 
+export async function postMenuSection(menuId: string, dto: CreateMenuSectionDto) {
+  return createMenuSection(menuId, dto);
+}
+
 export async function deleteMenuSection(menuId: string, sectionId: string) {
   await apiClient.delete(`/menus/${menuId}/sections/${sectionId}`);
 }
 
-export async function createMenuItem(sectionId: string, dto: CreateMenuItemDto) {
-  const response = await apiClient.post<MenuItemDto>(`/menu-sections/${sectionId}/items`, dto);
+export async function patchMenu(menuId: string, dto: UpdateMenuDto) {
+  const response = await apiClient.patch<MenuDto>(`/menus/${menuId}`, dto);
   return response.data;
 }
 
-export async function updateMenuItem(sectionId: string, itemId: string, dto: UpdateMenuItemDto) {
-  const response = await apiClient.put<MenuItemDto>(`/menu-sections/${sectionId}/items/${itemId}`, dto);
+export async function patchMenuSection(sectionId: string, dto: UpdateMenuSectionDto) {
+  const response = await apiClient.patch<MenuSectionDto>(`/menu-sections/${sectionId}`, dto);
   return response.data;
 }
 
-export async function deleteMenuItem(sectionId: string, itemId: string) {
-  await apiClient.delete(`/menu-sections/${sectionId}/items/${itemId}`);
+export async function reorderMenuSections(menuId: string, dto: ReorderSectionsDto) {
+  const response = await apiClient.put<MenuSectionDto[]>(`/menus/${menuId}/sections/reorder`, dto);
+  return response.data;
+}
+
+export async function saveMenuItems(sectionId: string, dto: SaveMenuItemsDto) {
+  const response = await apiClient.put<MenuItemDto[]>(`/menu-sections/${sectionId}/items`, dto);
+  return response.data;
+}
+
+export async function uploadDishImage(menuId: string, menuItemId: string, file: File) {
+  const formData = new FormData();
+  formData.append("file", file);
+
+  const response = await apiClient.post<DishImageAssignmentDto>(`/menus/${menuId}/items/${menuItemId}/images`, formData, {
+    headers: {
+      "Content-Type": "multipart/form-data",
+    },
+  });
+
+  return response.data;
+}
+
+export async function getMenuDishImages(menuId: string) {
+  const response = await apiClient.get<DishImageAssignmentDto[]>(`/menus/${menuId}/dish-images`);
+  return response.data;
 }

@@ -1,0 +1,1 @@
+export const AUTO_SAVE_DELAY_MS = 1000;

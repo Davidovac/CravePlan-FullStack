@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useToast } from "@/contexts/ToastContext";
 import { getMyRestaurants } from "@/services/restaurantService";
 import type { ActivePlanDto, RestaurantDetailDto } from "@/types";
+import MenusSection from "./MenusSection/MenusSection";
 import RestaurantDetailsSection from "./RestaurantDetailsSection";
 import { readManageTabError } from "./manageTabUtils";
 import RestaurantSidebarCard from "./RestaurantSidebarCard";
@@ -151,6 +152,10 @@ export default function ManageTab({ activePlan }: ManageTabProps) {
                 <p className={styles.eyebrow}>Section 2</p>
                 <h2>Menus</h2>
               </div>
+              <MenusSection
+                restaurantId={activeRestaurant?.id ?? null}
+                planMaxMenus={activePlan.maxMenusPerRestaurant}
+              />
             </section>
 
             <section className={`${styles.contentSection} ${styles.placeholderSection}`}>

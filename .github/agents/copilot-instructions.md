@@ -1,6 +1,6 @@
 ﻿# restaurant-booking Development Guidelines
 
-Auto-generated from all feature plans. Last updated: 2026-03-31
+Auto-generated from all feature plans. Last updated: 2026-04-01
 
 ## Active Technologies
 - TypeScript 5 / React 19 (frontend only — no backend changes) + Sass/SCSS (already present); no new packages (003-fix-ui-layout-bugs)
@@ -36,9 +36,9 @@ npm test; npm run lint
 C# / .NET (latest LTS) — backend scaffold only; TypeScript 5 / React 19 — frontend SPA: Follow standard conventions
 
 ## Recent Changes
+- 012-owner-menus-dashboard: Added C# / .NET (latest LTS) for backend; React (latest stable) for frontend + ASP.NET Core, Entity Framework Core, xUnit (backend); React, SCSS (frontend)
 - 011-owner-manage-restaurant: Added C# 13 / .NET 9 (backend); React 19 + TypeScript (frontend) + ASP.NET Core Identity, EF Core 9, Npgsql, AutoMapper, xUnit + NSubstitute (backend); React, SCSS, React Router v7 (frontend)
 - 010-owner-panel-plans-tags: Added C# 13 / .NET 9 (backend); React 19 + TypeScript (frontend) + ASP.NET Core Identity, EF Core 9, Npgsql, AutoMapper, xUnit + NSubstitute (backend); React, SCSS, React Router v7 (frontend)
-- 009-admin-panel-ux-register: Added C# / .NET 9 (backend); React 19 + TypeScript (frontend) + ASP.NET Core Identity, Entity Framework Core (backend); React, SCSS (frontend)
 
 
 <!-- MANUAL ADDITIONS START -->

@@ -8,6 +8,8 @@ public sealed class UnitOfWork : IUnitOfWork, IDisposable
 {
     private readonly ApplicationDbContext _dbContext;
     private ICustomerRepository? _customers;
+    private IDishImageAssignmentRepository? _dishImageAssignments;
+    private IDishImageRepository? _dishImages;
     private IMenuRepository? _menus;
     private IOwnerRepository? _owners;
     private IRestaurantRepository? _restaurants;
@@ -23,6 +25,10 @@ public sealed class UnitOfWork : IUnitOfWork, IDisposable
     }
 
     public ICustomerRepository Customers => _customers ??= new CustomerRepository(_dbContext);
+
+    public IDishImageAssignmentRepository DishImageAssignments => _dishImageAssignments ??= new DishImageAssignmentRepository(_dbContext);
+
+    public IDishImageRepository DishImages => _dishImages ??= new DishImageRepository(_dbContext);
 
     public IOwnerRepository Owners => _owners ??= new OwnerRepository(_dbContext);
 

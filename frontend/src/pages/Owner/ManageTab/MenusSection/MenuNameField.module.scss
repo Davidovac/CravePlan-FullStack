@@ -1,0 +1,36 @@
+.panel {
+  display: grid;
+  gap: 0.65rem;
+  padding: 1rem 1.1rem;
+  border-radius: 1.25rem;
+  background: color-mix(in srgb, $color-surface 94%, white);
+  border: 1px solid color-mix(in srgb, $color-primary 10%, transparent);
+  box-shadow: $shadow-card;
+}
+
+.field {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.field span {
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: rgba(42, 42, 42, 0.58);
+}
+
+.field input {
+  min-height: 3rem;
+  border-radius: 1rem;
+  border: 1px solid color-mix(in srgb, $color-primary 18%, transparent);
+  padding: 0 1rem;
+  background: white;
+  color: $color-text;
+}
+
+.status {
+  margin: 0;
+  color: rgba(42, 42, 42, 0.66);
+  font-size: 0.92rem;
+}

@@ -1,0 +1,44 @@
+.bar {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.scrollRow {
+  display: flex;
+  gap: 0.6rem;
+  overflow-x: auto;
+  padding-bottom: 0.25rem;
+}
+
+.tab {
+  min-height: 2.85rem;
+  padding: 0 1rem;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 1rem 1rem 0.75rem 0.75rem;
+  background: color-mix(in srgb, $color-surface 92%, white);
+  color: $color-text;
+  box-shadow: $shadow-card;
+  cursor: grab;
+  white-space: nowrap;
+}
+
+.tab:active {
+  cursor: grabbing;
+}
+
+.active {
+  border-bottom-color: $color-primary;
+}
+
+.photosTab {
+  justify-self: start;
+  font-style: italic;
+  cursor: pointer;
+}
+
+.plusTab {
+  color: $color-primary;
+  font-size: 1.2rem;
+  font-weight: 700;
+}
