@@ -29,7 +29,7 @@ export default function OwnerDashboard({ activePlan }: OwnerDashboardProps) {
         </div>
         <div className={styles.planBadge}>
           <span className={styles.planBadgeLabel}>Current status</span>
-          <strong>{activePlan.status}</strong>
+          <strong className={`${styles.planBadgeStatus} ${styles[activePlan.status]}`}>{activePlan.status}</strong>
         </div>
       </header>
 

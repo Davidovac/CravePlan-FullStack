@@ -20,32 +20,34 @@ export default function PlanCard({ plan, isSubmitting, onSubscribe }: PlanCardPr
         <p className={styles.description}>{plan.description}</p>
       </div>
 
-      <div className={styles.meta}>
-        <div className={styles.priceBlock}>
-          <span className={styles.price}>{formatPrice(plan.price)}</span>
-          <span className={styles.priceSuffix}>/ mesecno</span>
+      <div className={styles.bottomWrapper}>
+        <div className={styles.meta}>
+          <div className={styles.priceBlock}>
+            <span className={styles.price}>{formatPrice(plan.price)}</span>
+            <span className={styles.priceSuffix}>/ mesecno</span>
+          </div>
+          <span className={styles.trialPill}>{plan.trialDays}-day free trial</span>
         </div>
-        <span className={styles.trialPill}>{plan.trialDays}-day free trial</span>
+
+        <dl className={styles.limits}>
+          <div className={styles.limitItem}>
+            <dt>Restaurants</dt>
+            <dd>{plan.maxRestaurants}</dd>
+          </div>
+          <div className={styles.limitItem}>
+            <dt>Menus per restaurant</dt>
+            <dd>{plan.maxMenusPerRestaurant}</dd>
+          </div>
+          <div className={styles.limitItem}>
+            <dt>Reservations</dt>
+            <dd>{plan.reservationEnabled ? "Unlimited" : "Disabled"}</dd>
+          </div>
+        </dl>
+
+        <button className={styles.subscribeButton} type="button" disabled={isSubmitting} onClick={() => onSubscribe(plan.id)}>
+          {isSubmitting ? "Subscribing..." : "Subscribe"}
+        </button>
       </div>
-
-      <dl className={styles.limits}>
-        <div className={styles.limitItem}>
-          <dt>Restaurants</dt>
-          <dd>{plan.maxRestaurants}</dd>
-        </div>
-        <div className={styles.limitItem}>
-          <dt>Menus per restaurant</dt>
-          <dd>{plan.maxMenusPerRestaurant}</dd>
-        </div>
-        <div className={styles.limitItem}>
-          <dt>Reservations</dt>
-          <dd>{plan.reservationEnabled ? "Enabled" : "Disabled"}</dd>
-        </div>
-      </dl>
-
-      <button className={styles.subscribeButton} type="button" disabled={isSubmitting} onClick={() => onSubscribe(plan.id)}>
-        {isSubmitting ? "Subscribing..." : "Subscribe"}
-      </button>
     </article>
   );
 }

@@ -8,6 +8,7 @@
 .contentPane {
   display: grid;
   gap: 1rem;
+  grid-template-rows: auto 2fr;
 }
 
 .emptyState {

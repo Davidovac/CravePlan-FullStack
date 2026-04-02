@@ -55,6 +55,14 @@
   letter-spacing: 0.12em;
 }
 
+.Trial {
+  color: $color-accent;
+}
+
+.Active, .Trial {
+  color: $color-accent;
+}
+
 .tabBar {
   display: flex;
   gap: 0.85rem;
