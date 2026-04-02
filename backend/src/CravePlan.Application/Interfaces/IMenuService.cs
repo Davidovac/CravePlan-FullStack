@@ -15,11 +15,15 @@ public interface IMenuService
 
     Task<MenuSectionDto> UpdateMenuSectionAsync(Guid sectionId, UpdateMenuSectionDto dto, Guid ownerId);
 
+    Task DeleteSectionAsync(Guid sectionId, Guid ownerId);
+
     Task<IReadOnlyList<MenuSectionDto>> ReorderMenuSectionsAsync(Guid menuId, ReorderSectionsDto dto, Guid ownerId);
 
     Task<IReadOnlyList<MenuItemDto>> SaveMenuItemsAsync(Guid sectionId, SaveMenuItemsDto dto, Guid ownerId);
 
     Task<DishImageAssignmentDto> UploadDishImageAsync(Guid menuId, Guid menuItemId, IFormFile file, Guid ownerId);
+
+    Task RemoveDishImageAsync(Guid menuId, Guid assignmentId, Guid ownerId);
 
     Task<IReadOnlyList<DishImageAssignmentDto>> GetMenuDishImagesAsync(Guid menuId, Guid? ownerId, bool allowUnpublishedAccess);
 }

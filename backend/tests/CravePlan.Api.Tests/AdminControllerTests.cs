@@ -84,6 +84,99 @@ public sealed class AdminControllerTests
     }
 
     [Fact]
+    public async Task Administrator_CanListOwnersWithPlanNames()
+    {
+        var ownerId = Guid.NewGuid();
+        var ownerService = Substitute.For<IOwnerService>();
+        var ownerPlanService = Substitute.For<IOwnerPlanService>();
+        var userService = Substitute.For<IUserService>();
+        var ownerPlanId = Guid.NewGuid();
+        var planId = Guid.NewGuid();
+
+        ownerService.GetAllAsync().Returns([
+            new OwnerDto { Id = ownerId, UserId = "owner-user", CreatedAt = DateTime.UtcNow },
+        ]);
+        userService.GetByIdAsync("owner-user").Returns(new UserAccountInfo
+        {
+            Id = "owner-user",
+            Email = "owner@example.com",
+            FirstName = "Owner",
+            LastName = "User",
+        });
+        ownerPlanService.GetByOwnerIdAsync(ownerId).Returns([
+            new Application.DTOs.OwnerPlans.OwnerPlanDto
+            {
+                Id = ownerPlanId,
+                OwnerId = ownerId,
+                PlanId = planId,
+                PlanName = "Professional",
+                CreatedAt = DateTime.UtcNow,
+                StartedAt = DateTime.UtcNow,
+                FeaturesSnapshot = [],
+                FeaturesOverrides = [],
+            },
+        ]);
+        ownerPlanService.GetActiveByOwnerIdAsync(ownerId).Returns(new Application.DTOs.OwnerPlans.OwnerPlanDto
+        {
+            Id = ownerPlanId,
+            OwnerId = ownerId,
+            PlanId = planId,
+            PlanName = "Professional",
+            CreatedAt = DateTime.UtcNow,
+            StartedAt = DateTime.UtcNow,
+            FeaturesSnapshot = [],
+            FeaturesOverrides = [],
+        });
+
+        await using var factory = CreateFactory(ownerService: ownerService, ownerPlanService: ownerPlanService, userService: userService);
+        using var client = factory.CreateHttpsClient();
+        client.DefaultRequestHeaders.Add("X-Test-Role", "Administrator");
+
+        var response = await client.GetAsync("/api/admin/owners");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+        var results = await response.Content.ReadFromJsonAsync<List<AdminOwnerDto>>();
+        Assert.NotNull(results);
+        Assert.Single(results);
+        Assert.Equal("Professional", results[0].ActivePlan?.PlanName);
+        Assert.Equal("Professional", results[0].PlanHistory[0].PlanName);
+    }
+
+    [Fact]
+    public async Task Administrator_CanUpdateUserPhoneNumber()
+    {
+        var adminUserService = Substitute.For<IAdminUserService>();
+        adminUserService.UpdateAsync("user-1", Arg.Any<UpdateUserDto>()).Returns(new UserDto
+        {
+            Id = "user-1",
+            Email = "user@example.com",
+            PhoneNumber = "+38164123456",
+            FirstName = "Jane",
+            LastName = "Doe",
+            Roles = ["Customer"],
+        });
+
+        await using var factory = CreateFactory(adminUserService: adminUserService);
+        using var client = factory.CreateHttpsClient();
+        client.DefaultRequestHeaders.Add("X-Test-Role", "Administrator");
+
+        var response = await client.PutAsJsonAsync("/api/admin/users/user-1", new
+        {
+            email = "user@example.com",
+            phoneNumber = "+38164123456",
+            firstName = "Jane",
+            lastName = "Doe",
+        });
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+        var result = await response.Content.ReadFromJsonAsync<UserDto>();
+        Assert.NotNull(result);
+        Assert.Equal("+38164123456", result.PhoneNumber);
+    }
+
+    [Fact]
     public async Task Administrator_CanActivateUser()
     {
         var adminUserService = Substitute.For<IAdminUserService>();

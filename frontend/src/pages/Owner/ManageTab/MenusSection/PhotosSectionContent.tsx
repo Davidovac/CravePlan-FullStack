@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useToast } from "@/contexts/ToastContext";
-import { getMenuDishImages } from "@/services/menuService";
+import { deleteDishImageAssignment, getMenuDishImages } from "@/services/menuService";
 import type { DishImageAssignmentDto, MenuDto } from "@/types";
 import { readManageTabError } from "../manageTabUtils";
 import DishImageGallery from "./DishImageGallery";
@@ -45,6 +45,17 @@ export default function PhotosSectionContent({ menu, onTogglePhotosPriority }: P
     };
   }, [addToast, menu.id]);
 
+  async function handleDelete(assignmentId: string) {
+    try {
+      await deleteDishImageAssignment(menu.id, assignmentId);
+      const result = await getMenuDishImages(menu.id);
+      setAssignments(result);
+      addToast("success", "Photo removed.");
+    } catch (error) {
+      addToast("error", readManageTabError(error));
+    }
+  }
+
   return (
     <section className={styles.panel}>
       <div className={styles.header}>
@@ -54,7 +65,7 @@ export default function PhotosSectionContent({ menu, onTogglePhotosPriority }: P
         </div>
       </div>
 
-      {isLoading ? <div className={styles.loading}>Loading photos...</div> : <DishImageGallery assignments={assignments} />}
+      {isLoading ? <div className={styles.loading}>Loading photos...</div> : <DishImageGallery assignments={assignments} onDelete={handleDelete} />}
 
       <label className={styles.checkboxRow}>
         <input

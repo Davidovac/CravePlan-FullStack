@@ -160,13 +160,14 @@ public sealed class IdentityUserService : IUserService
         return user is not null && await _userManager.IsInRoleAsync(user, roleName);
     }
 
-    public async Task UpdateAsync(string userId, string email, string firstName, string lastName)
+    public async Task UpdateAsync(string userId, string email, string firstName, string lastName, string? phoneNumber = null)
     {
         var user = await _userManager.FindByIdAsync(userId)
             ?? throw new NotFoundException($"User '{userId}' was not found.");
 
         user.Email = email;
         user.UserName = email;
+        user.PhoneNumber = phoneNumber;
         user.FirstName = firstName;
         user.LastName = lastName;
 
@@ -211,6 +212,7 @@ public sealed class IdentityUserService : IUserService
         {
             Id = user.Id,
             Email = user.Email ?? string.Empty,
+            PhoneNumber = user.PhoneNumber,
             FirstName = user.FirstName,
             LastName = user.LastName,
             IsDeactivated = user.IsDeactivated,

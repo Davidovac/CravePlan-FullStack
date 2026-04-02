@@ -29,6 +29,11 @@ public sealed class DishImageAssignmentRepository : GenericRepository<DishImageA
             .ToListAsync();
     }
 
+    public async Task<int> CountByDishImageIdAsync(Guid dishImageId)
+    {
+        return await DbContext.DishImageAssignments.CountAsync(assignment => assignment.DishImageId == dishImageId);
+    }
+
     public async Task<int> GetNextOrderAsync(Guid menuItemId)
     {
         var currentCount = await DbContext.DishImageAssignments.CountAsync(assignment => assignment.MenuItemId == menuItemId);

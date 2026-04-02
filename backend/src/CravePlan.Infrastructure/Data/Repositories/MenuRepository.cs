@@ -58,6 +58,17 @@ public sealed class MenuRepository : GenericRepository<Menu>, IMenuRepository
             .SingleOrDefaultAsync(item => item.Id == itemId);
     }
 
+    public async Task DeleteSectionAsync(Guid sectionId)
+    {
+        var section = await DbContext.MenuSections.FindAsync(sectionId);
+        if (section is null)
+        {
+            return;
+        }
+
+        DbContext.MenuSections.Remove(section);
+    }
+
     public async Task AddSectionAsync(MenuSection section)
     {
         await DbContext.MenuSections.AddAsync(section);

@@ -40,7 +40,7 @@ public sealed class MenuTests
             "Crave Plan",
             "+381601234567",
             "Test restaurant",
-            new Address("Street 1", "Belgrade", "11000", "Street 1, Belgrade"),
+            new Address("Street 1", "Belgrade", "11000"),
             null));
         return menu;
     }

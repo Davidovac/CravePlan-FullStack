@@ -26,6 +26,7 @@ const emptyCreateForm: CreateUserInviteDto = {
 
 const emptyEditForm: UpdateUserDto = {
   email: "",
+  phoneNumber: "",
   firstName: "",
   lastName: "",
 };
@@ -56,6 +57,7 @@ export default function AdminUsersPage() {
         if (selectedUser) {
           setEditForm({
             email: selectedUser.email,
+            phoneNumber: selectedUser.phoneNumber ?? "",
             firstName: selectedUser.firstName,
             lastName: selectedUser.lastName,
           });
@@ -72,6 +74,7 @@ export default function AdminUsersPage() {
     setSelectedUserId(user.id);
     setEditForm({
       email: user.email,
+      phoneNumber: user.phoneNumber ?? "",
       firstName: user.firstName,
       lastName: user.lastName,
     });
@@ -247,6 +250,10 @@ export default function AdminUsersPage() {
             <label>
               <span>Email</span>
               <input disabled={!selectedUser} value={editForm.email} onChange={(event) => setEditForm((current) => ({ ...current, email: event.target.value }))} />
+            </label>
+            <label>
+              <span>Phone number</span>
+              <input disabled={!selectedUser} value={editForm.phoneNumber ?? ""} onChange={(event) => setEditForm((current) => ({ ...current, phoneNumber: event.target.value }))} />
             </label>
             <label>
               <span>First name</span>

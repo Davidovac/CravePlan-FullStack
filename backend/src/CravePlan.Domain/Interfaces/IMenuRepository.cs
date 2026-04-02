@@ -14,6 +14,8 @@ public interface IMenuRepository : IGenericRepository<Menu>
 
     Task<MenuItem?> GetMenuItemByIdAsync(Guid itemId);
 
+    Task DeleteSectionAsync(Guid sectionId);
+
     Task AddSectionAsync(MenuSection section);
 
     Task AddMenuItemAsync(MenuItem item);

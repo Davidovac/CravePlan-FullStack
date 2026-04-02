@@ -10,6 +10,8 @@ public sealed class OwnerPlanDto
 
     public Guid PlanId { get; init; }
 
+    public string PlanName { get; init; } = string.Empty;
+
     public DateTime CreatedAt { get; init; }
 
     public DateTime StartedAt { get; init; }

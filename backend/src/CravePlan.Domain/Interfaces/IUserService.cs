@@ -25,7 +25,7 @@ public interface IUserService
 
     Task<bool> IsInRoleAsync(string userId, string roleName);
 
-    Task UpdateAsync(string userId, string email, string firstName, string lastName);
+    Task UpdateAsync(string userId, string email, string firstName, string lastName, string? phoneNumber = null);
 
     Task SetDeactivatedAsync(string userId, bool isDeactivated);
 

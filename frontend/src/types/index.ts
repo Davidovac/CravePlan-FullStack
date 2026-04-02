@@ -7,6 +7,7 @@ export interface OwnerDto {
 export interface UserDto {
   id: string;
   email: string;
+  phoneNumber?: string | null;
   firstName: string;
   lastName: string;
   roles: string[];
@@ -21,6 +22,7 @@ export interface CreateUserInviteDto {
 
 export interface UpdateUserDto {
   email: string;
+  phoneNumber?: string | null;
   firstName: string;
   lastName: string;
 }
@@ -57,6 +59,7 @@ export interface OwnerPlanDto {
   id: string;
   ownerId: string;
   planId: string;
+  planName: string;
   createdAt: string;
   startedAt: string;
   expiresAt: string | null;
@@ -120,6 +123,12 @@ export interface AddressDto {
   city: string;
   postalCode: string;
   formattedAddress: string;
+}
+
+export interface RestaurantAddressInputDto {
+  streetAndNumber: string;
+  city: string;
+  postalCode: string;
 }
 
 export interface CoordinatesDto {
@@ -200,7 +209,7 @@ export interface CreateRestaurantDto {
   images?: string[];
   thumbnail?: string | null;
   reservationEnabled?: boolean;
-  address: AddressDto;
+  address: RestaurantAddressInputDto;
   coordinates?: CoordinatesDto | null;
 }
 

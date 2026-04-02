@@ -14,12 +14,19 @@
 
 .actions {
   display: flex;
-  justify-content: space-between;
   gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.primaryActions {
+  display: flex;
+  gap: 0.75rem;
+  margin-left: auto;
 }
 
 .secondaryButton,
-.saveButton {
+.saveButton,
+.dangerButton {
   min-height: 2.85rem;
   border: 0;
   border-radius: 1rem;
@@ -37,7 +44,13 @@
   color: white;
 }
 
-.saveButton:disabled {
+.dangerButton {
+  background: color-mix(in srgb, $color-primary 82%, #7d1d12);
+  color: white;
+}
+
+.saveButton:disabled,
+.dangerButton:disabled {
   opacity: 0.55;
   cursor: not-allowed;
 }

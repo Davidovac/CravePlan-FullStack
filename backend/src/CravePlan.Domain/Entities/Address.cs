@@ -8,22 +8,23 @@ public sealed class Address
 
     public string PostalCode { get; private set; } = string.Empty;
 
-    public string FormattedAddress { get; private set; } = string.Empty;
+    public string FormattedAddress
+    {
+        get
+        {
+            var cityPostal = $"{City} {PostalCode}".Trim();
+            return string.Join(", ", new[] { StreetAndNumber, cityPostal }.Where(value => !string.IsNullOrWhiteSpace(value)));
+        }
+    }
 
     private Address()
     {
     }
 
-    public Address(string streetAndNumber, string city, string postalCode, string formattedAddress)
+    public Address(string streetAndNumber, string city, string postalCode)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(streetAndNumber);
-        ArgumentException.ThrowIfNullOrWhiteSpace(city);
-        ArgumentException.ThrowIfNullOrWhiteSpace(postalCode);
-        ArgumentException.ThrowIfNullOrWhiteSpace(formattedAddress);
-
-        StreetAndNumber = streetAndNumber;
-        City = city;
-        PostalCode = postalCode;
-        FormattedAddress = formattedAddress;
+        StreetAndNumber = streetAndNumber.Trim();
+        City = city.Trim();
+        PostalCode = postalCode.Trim();
     }
 }

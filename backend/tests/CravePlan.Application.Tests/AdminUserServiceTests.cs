@@ -61,6 +61,44 @@ public sealed class AdminUserServiceTests
     }
 
     [Fact]
+    public async Task UpdateAsync_PassesPhoneNumberToUserService()
+    {
+        var service = CreateService();
+        _userService.GetByIdAsync("user-1").Returns(
+            new UserAccountInfo
+            {
+                Id = "user-1",
+                Email = "jane@example.com",
+                PhoneNumber = "+38164123456",
+                FirstName = "Jane",
+                LastName = "Doe",
+                Roles = ["Customer"],
+            },
+            new UserAccountInfo
+            {
+                Id = "user-1",
+                Email = "jane@example.com",
+                PhoneNumber = "+38164123456",
+                FirstName = "Jane",
+                LastName = "Doe",
+                Roles = ["Customer"],
+            });
+        _userService.GetByEmailAsync("jane@example.com").Returns((UserAccountInfo?)null);
+
+        await service.UpdateAsync(
+            "user-1",
+            new UpdateUserDto
+            {
+                Email = "jane@example.com",
+                PhoneNumber = "+38164123456",
+                FirstName = "Jane",
+                LastName = "Doe",
+            });
+
+        await _userService.Received(1).UpdateAsync("user-1", "jane@example.com", "Jane", "Doe", "+38164123456");
+    }
+
+    [Fact]
     public async Task DeactivateAsync_WhenOwnerHasActiveResources_ThrowsBusinessRuleViolationException()
     {
         var service = CreateService();

@@ -91,7 +91,7 @@ public sealed class ApplicationDbContext : IdentityDbContext<ApplicationUser>
                 .WithMany()
                 .HasForeignKey(ownerPlan => ownerPlan.OwnerId)
                 .OnDelete(DeleteBehavior.Cascade);
-            entity.HasOne<Plan>()
+            entity.HasOne(ownerPlan => ownerPlan.Plan)
                 .WithMany()
                 .HasForeignKey(ownerPlan => ownerPlan.PlanId)
                 .OnDelete(DeleteBehavior.Restrict);
@@ -121,9 +121,6 @@ public sealed class ApplicationDbContext : IdentityDbContext<ApplicationUser>
                     .IsRequired();
                 address.Property(value => value.PostalCode)
                     .HasColumnName("address_postal_code")
-                    .IsRequired();
-                address.Property(value => value.FormattedAddress)
-                    .HasColumnName("address_formatted_address")
                     .IsRequired();
             });
             entity.Navigation(restaurant => restaurant.Address).IsRequired();

@@ -6,5 +6,7 @@ public interface IDishImageAssignmentRepository : IGenericRepository<DishImageAs
 {
     Task<IReadOnlyList<DishImageAssignment>> GetByMenuAsync(Guid menuId);
 
+    Task<int> CountByDishImageIdAsync(Guid dishImageId);
+
     Task<int> GetNextOrderAsync(Guid menuItemId);
 }

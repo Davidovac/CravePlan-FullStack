@@ -57,6 +57,8 @@ public sealed class OwnerPlan
 
     public Guid PlanId { get; private set; }
 
+    public Plan? Plan { get; private set; }
+
     public DateTime CreatedAt { get; private set; }
 
     public DateTime StartedAt { get; private set; }

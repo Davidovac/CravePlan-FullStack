@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useToast } from "@/contexts/ToastContext";
 import { createRestaurant, publishRestaurant, unpublishRestaurant, updateRestaurant } from "@/services/restaurantService";
-import type { AddressDto, RestaurantDetailDto, UpdateCustomTagDto, UpdateRestaurantDto } from "@/types";
+import type { RestaurantAddressInputDto, RestaurantDetailDto, UpdateCustomTagDto, UpdateRestaurantDto } from "@/types";
 import ImageRow from "./ImageRow";
 import TagManager from "./TagManager";
 import { readManageTabError } from "./manageTabUtils";
@@ -23,7 +23,6 @@ type RestaurantFormState = {
   streetAndNumber: string;
   city: string;
   postalCode: string;
-  formattedAddress: string;
   reservationEnabled: boolean;
   isPublished: boolean;
 };
@@ -37,7 +36,6 @@ const emptyFormState: RestaurantFormState = {
   streetAndNumber: "",
   city: "",
   postalCode: "",
-  formattedAddress: "",
   reservationEnabled: true,
   isPublished: false,
 };
@@ -66,7 +64,6 @@ export default function RestaurantDetailsSection({ mode, restaurant, onSaved }: 
         streetAndNumber: restaurant.address.streetAndNumber,
         city: restaurant.address.city,
         postalCode: restaurant.address.postalCode,
-        formattedAddress: restaurant.address.formattedAddress,
         reservationEnabled: restaurant.reservationEnabled,
         isPublished: restaurant.isPublished,
       });
@@ -214,10 +211,10 @@ export default function RestaurantDetailsSection({ mode, restaurant, onSaved }: 
           <span>Postal code</span>
           <input value={form.postalCode} onChange={(event) => handleFieldChange("postalCode", event.target.value)} />
         </label>
-        <label className={`${styles.field} ${styles.fieldWide}`}>
+        <div className={`${styles.field} ${styles.fieldWide}`}>
           <span>Formatted address</span>
-          <input value={form.formattedAddress} onChange={(event) => handleFieldChange("formattedAddress", event.target.value)} />
-        </label>
+          <p>{formatAddressPreview(form)}</p>
+        </div>
       </div>
 
       <div className={styles.toggleGrid}>
@@ -286,16 +283,20 @@ function buildUpdatePayload(
   };
 }
 
-function buildAddress(form: RestaurantFormState): AddressDto {
+function buildAddress(form: RestaurantFormState): RestaurantAddressInputDto {
   return {
     streetAndNumber: form.streetAndNumber.trim(),
     city: form.city.trim(),
     postalCode: form.postalCode.trim(),
-    formattedAddress: form.formattedAddress.trim(),
   };
 }
 
 function normalizeOptionalValue(value: string) {
   const trimmedValue = value.trim();
   return trimmedValue ? trimmedValue : null;
+}
+
+function formatAddressPreview(form: RestaurantFormState) {
+  const cityPostal = `${form.city.trim()} ${form.postalCode.trim()}`.trim();
+  return [form.streetAndNumber.trim(), cityPostal].filter(Boolean).join(", ") || "Address will be formatted automatically.";
 }

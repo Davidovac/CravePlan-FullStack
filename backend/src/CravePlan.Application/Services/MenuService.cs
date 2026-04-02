@@ -129,6 +129,17 @@ public sealed class MenuService : IMenuService
         return MapSection(updatedSection);
     }
 
+    public async Task DeleteSectionAsync(Guid sectionId, Guid ownerId)
+    {
+        var section = await _unitOfWork.Menus.GetSectionByIdAsync(sectionId)
+            ?? throw new NotFoundException($"Section with id '{sectionId}' was not found.");
+
+        EnsureOwnership(section.Menu.Restaurant.OwnerId, ownerId, "You do not have access to manage this section.");
+
+        await _unitOfWork.Menus.DeleteSectionAsync(sectionId);
+        await _unitOfWork.CommitAsync();
+    }
+
     public async Task<IReadOnlyList<MenuSectionDto>> ReorderMenuSectionsAsync(Guid menuId, ReorderSectionsDto dto, Guid ownerId)
     {
         if (dto.SectionIds.Count == 0)
@@ -256,6 +267,34 @@ public sealed class MenuService : IMenuService
         await _unitOfWork.CommitAsync();
 
         return MapDishImageAssignment(assignment, dishImage, item.Name);
+    }
+
+    public async Task RemoveDishImageAsync(Guid menuId, Guid assignmentId, Guid ownerId)
+    {
+        var menu = await _unitOfWork.Menus.GetByIdAsync(menuId)
+            ?? throw new NotFoundException($"Menu with id '{menuId}' was not found.");
+
+        EnsureOwnership(menu.Restaurant.OwnerId, ownerId, "You do not have access to manage this menu.");
+
+        var assignment = await _unitOfWork.DishImageAssignments.GetByIdAsync(assignmentId)
+            ?? throw new NotFoundException($"Dish image assignment with id '{assignmentId}' was not found.");
+
+        if (assignment.MenuId != menuId)
+        {
+            throw new NotFoundException($"Dish image assignment with id '{assignmentId}' was not found for menu '{menuId}'.");
+        }
+
+        var assignmentCount = await _unitOfWork.DishImageAssignments.CountByDishImageIdAsync(assignment.DishImageId);
+
+        await _unitOfWork.DishImageAssignments.DeleteAsync(assignmentId);
+
+        if (assignmentCount <= 1)
+        {
+            await _unitOfWork.DishImages.DeleteAsync(assignment.DishImageId);
+            await _imageStorageService.DeleteAsync(assignment.DishImage.Url);
+        }
+
+        await _unitOfWork.CommitAsync();
     }
 
     public async Task<IReadOnlyList<DishImageAssignmentDto>> GetMenuDishImagesAsync(Guid menuId, Guid? ownerId, bool allowUnpublishedAccess)

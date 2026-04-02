@@ -187,6 +187,20 @@ export default function MenusSection({ restaurantId, planMaxMenus }: MenusSectio
     return savedItems;
   }
 
+  async function handleSectionDeleted() {
+    if (!restaurantId) {
+      return;
+    }
+
+    const result = await getMenus(restaurantId);
+    setMenus(sortMenus(result));
+    setSelectedMenuId((currentId) => currentId && result.some((menu) => menu.id === currentId)
+      ? currentId
+      : (result[0]?.id ?? null));
+    setActiveSectionKey(null);
+    setIsCreatingSection(false);
+  }
+
   async function handleReorderSections(nextSectionIds: string[]) {
     if (!selectedMenu) {
       return;
@@ -316,6 +330,7 @@ export default function MenusSection({ restaurantId, planMaxMenus }: MenusSectio
                 isCreatingSection={isCreatingSection}
                 onAutoSaveSectionName={selectedSection ? handleRenameSection : handleCreateSection}
                 onSaveItems={handlePersistSectionItems}
+                onSectionDeleted={handleSectionDeleted}
               />
             ) : null}
 

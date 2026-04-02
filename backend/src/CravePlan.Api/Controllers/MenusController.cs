@@ -81,6 +81,20 @@ public sealed class MenusController : ControllerBase
     }
 
     [Authorize(Policy = "OwnerOnly")]
+    [HttpDelete("menu-sections/{sectionId:guid}")]
+    public async Task<IActionResult> DeleteSection(Guid sectionId)
+    {
+        var ownerId = await ResolveCurrentOwnerIdAsync();
+        if (ownerId is null)
+        {
+            return Forbid();
+        }
+
+        await _menuService.DeleteSectionAsync(sectionId, ownerId.Value);
+        return NoContent();
+    }
+
+    [Authorize(Policy = "OwnerOnly")]
     [HttpPut("menus/{menuId:guid}/sections/reorder")]
     public async Task<ActionResult<IReadOnlyList<MenuSectionDto>>> ReorderSections(Guid menuId, [FromBody] ReorderSectionsDto dto)
     {
@@ -131,6 +145,20 @@ public sealed class MenusController : ControllerBase
     public async Task<ActionResult<IReadOnlyList<DishImageAssignmentDto>>> GetDishImages(Guid menuId)
     {
         return Ok(await _menuService.GetMenuDishImagesAsync(menuId, await ResolveCurrentOwnerIdAsync(), CanAccessUnpublishedMenus()));
+    }
+
+    [Authorize(Policy = "OwnerOnly")]
+    [HttpDelete("menus/{menuId:guid}/dish-images/{assignmentId:guid}")]
+    public async Task<IActionResult> DeleteDishImage(Guid menuId, Guid assignmentId)
+    {
+        var ownerId = await ResolveCurrentOwnerIdAsync();
+        if (ownerId is null)
+        {
+            return Forbid();
+        }
+
+        await _menuService.RemoveDishImageAsync(menuId, assignmentId, ownerId.Value);
+        return NoContent();
     }
 
     private bool CanAccessUnpublishedMenus()

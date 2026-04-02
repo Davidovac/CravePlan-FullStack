@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useToast } from "@/contexts/ToastContext";
+import { deleteMenuSection } from "@/services/menuService";
 import type { MenuItemDto, MenuSectionDto } from "@/types";
 import { readManageTabError } from "../manageTabUtils";
 import MenuItemRow, { type EditableMenuItemRow } from "./MenuItemRow";
@@ -12,6 +13,7 @@ type MenuItemSectionContentProps = {
   isCreatingSection: boolean;
   onAutoSaveSectionName: (name: string) => Promise<string>;
   onSaveItems: (sectionId: string, payload: { id?: string | null; name: string; price: number }[]) => Promise<MenuItemDto[]>;
+  onSectionDeleted: (sectionId: string) => Promise<void>;
 };
 
 export default function MenuItemSectionContent({
@@ -20,9 +22,11 @@ export default function MenuItemSectionContent({
   isCreatingSection,
   onAutoSaveSectionName,
   onSaveItems,
+  onSectionDeleted,
 }: MenuItemSectionContentProps) {
   const { addToast } = useToast();
   const [rows, setRows] = useState<EditableMenuItemRow[]>([]);
+  const [isDeleting, setIsDeleting] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
 
   useEffect(() => {
@@ -72,6 +76,25 @@ export default function MenuItemSectionContent({
     }
   }
 
+  async function handleDeleteSection() {
+    if (!section) {
+      addToast("error", "Wait for the section to be created before deleting it.");
+      return;
+    }
+
+    setIsDeleting(true);
+
+    try {
+      await deleteMenuSection(menuId, section.id);
+      addToast("success", "Section removed.");
+      await onSectionDeleted(section.id);
+    } catch (error) {
+      addToast("error", readManageTabError(error));
+    } finally {
+      setIsDeleting(false);
+    }
+  }
+
   return (
     <section className={styles.panel}>
       <MenuNameField
@@ -100,9 +123,14 @@ export default function MenuItemSectionContent({
         <button type="button" className={styles.secondaryButton} onClick={() => setRows((currentRows) => [...currentRows, createBlankRow()])}>
           Add item
         </button>
-        <button type="button" className={styles.saveButton} disabled={!section || isSaving} onClick={() => void handleSave()}>
-          {isSaving ? "Saving..." : "Save"}
-        </button>
+        <div className={styles.primaryActions}>
+          <button type="button" className={styles.dangerButton} disabled={!section || isDeleting} onClick={() => void handleDeleteSection()}>
+            {isDeleting ? "Removing..." : "Remove Section"}
+          </button>
+          <button type="button" className={styles.saveButton} disabled={!section || isSaving} onClick={() => void handleSave()}>
+            {isSaving ? "Saving..." : "Save"}
+          </button>
+        </div>
       </div>
     </section>
   );

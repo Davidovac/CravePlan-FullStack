@@ -69,7 +69,7 @@ public sealed class RestaurantServiceTests
     [Fact]
     public async Task PublishAsync_WhenRestaurantExists_PublishesRestaurant()
     {
-        var restaurant = new Restaurant(Guid.NewGuid(), "Name", "123", "Desc", new Address("Street 1", "Belgrade", "11000", "Street 1, Belgrade"), null);
+        var restaurant = new Restaurant(Guid.NewGuid(), "Name", "123", "Desc", new Address("Street 1", "Belgrade", "11000"), null);
         var service = CreateService();
         _restaurantRepository.GetByIdAsync(restaurant.Id).Returns(restaurant);
 
@@ -77,7 +77,7 @@ public sealed class RestaurantServiceTests
 
         Assert.True(result);
         Assert.True(restaurant.IsPublished);
-        await _restaurantRepository.Received(1).UpdateAsync(restaurant);
+        await _unitOfWork.Received(1).CommitAsync();
     }
 
     [Fact]
@@ -223,7 +223,7 @@ public sealed class RestaurantServiceTests
             "Crave Plan",
             "+381601234567",
             "Test restaurant",
-            new Address("Street 1", "Belgrade", "11000", "Street 1, Belgrade"),
+            new Address("Street 1", "Belgrade", "11000"),
             null,
             images: images,
             thumbnail: thumbnail);

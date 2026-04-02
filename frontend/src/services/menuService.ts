@@ -36,7 +36,8 @@ export async function postMenuSection(menuId: string, dto: CreateMenuSectionDto)
 }
 
 export async function deleteMenuSection(menuId: string, sectionId: string) {
-  await apiClient.delete(`/menus/${menuId}/sections/${sectionId}`);
+  void menuId;
+  await apiClient.delete(`/menu-sections/${sectionId}`);
 }
 
 export async function patchMenu(menuId: string, dto: UpdateMenuDto) {
@@ -75,4 +76,8 @@ export async function uploadDishImage(menuId: string, menuItemId: string, file: 
 export async function getMenuDishImages(menuId: string) {
   const response = await apiClient.get<DishImageAssignmentDto[]>(`/menus/${menuId}/dish-images`);
   return response.data;
+}
+
+export async function deleteDishImageAssignment(menuId: string, assignmentId: string) {
+  await apiClient.delete(`/menus/${menuId}/dish-images/${assignmentId}`);
 }

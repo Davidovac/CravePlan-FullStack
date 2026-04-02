@@ -194,7 +194,7 @@ export default function AdminOwnersPage() {
                 </div>
                 {selectedOwner.activePlan ? (
                   <div className="admin-plan-summary">
-                    <p>Plan id: {selectedOwner.activePlan.planId}</p>
+                    <p>Plan: {selectedOwner.activePlan.planName}</p>
                     <p>Started: {new Date(selectedOwner.activePlan.startedAt).toLocaleString()}</p>
                     <p>Max restaurants: {selectedOwner.activePlan.maxRestaurants}</p>
                   </div>
@@ -209,7 +209,7 @@ export default function AdminOwnersPage() {
                 <div className="admin-timeline">
                   {selectedOwner.planHistory.map((plan) => (
                     <article key={plan.id} className="admin-timeline__item">
-                      <strong>{plan.planId}</strong>
+                      <strong>{plan.planName}</strong>
                       <span>Started {new Date(plan.startedAt).toLocaleDateString()}</span>
                       <span>{plan.isCancelled ? "Cancelled" : plan.isActive ? "Active" : "Inactive"}</span>
                     </article>

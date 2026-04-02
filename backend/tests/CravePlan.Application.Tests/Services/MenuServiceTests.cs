@@ -164,6 +164,103 @@ public sealed class MenuServiceTests
         await _unitOfWork.Received(1).CommitAsync();
     }
 
+    [Fact]
+    public async Task RemoveDishImageAsync_WhenOwnerDoesNotMatch_ThrowsForbiddenException()
+    {
+        var menu = CreateMenu(Guid.NewGuid());
+        var service = CreateService();
+
+        _menuRepository.GetByIdAsync(menu.Id).Returns(menu);
+
+        var action = () => service.RemoveDishImageAsync(menu.Id, Guid.NewGuid(), Guid.NewGuid());
+
+        await Assert.ThrowsAsync<ForbiddenException>(action);
+    }
+
+    [Fact]
+    public async Task RemoveDishImageAsync_WhenImageIsOnlyAssignment_DeletesAssignmentImageAndFile()
+    {
+        var ownerId = Guid.NewGuid();
+        var menu = CreateMenuWithOneItem(ownerId);
+        var item = menu.Sections[0].Items[0];
+        var dishImage = new DishImage("/images/dish-uploads/menu/photo.jpg", "photo.jpg");
+        var assignment = AttachDishImageAssignment(menu, item, dishImage, 1);
+        var service = CreateService();
+
+        _menuRepository.GetByIdAsync(menu.Id).Returns(menu);
+        _dishImageAssignmentRepository.GetByIdAsync(assignment.Id).Returns(assignment);
+        _dishImageAssignmentRepository.CountByDishImageIdAsync(dishImage.Id).Returns(1);
+
+        await service.RemoveDishImageAsync(menu.Id, assignment.Id, ownerId);
+
+        await _dishImageAssignmentRepository.Received(1).DeleteAsync(assignment.Id);
+        await _dishImageRepository.Received(1).DeleteAsync(dishImage.Id);
+        await _imageStorageService.Received(1).DeleteAsync(dishImage.Url);
+        await _unitOfWork.Received(1).CommitAsync();
+    }
+
+    [Fact]
+    public async Task RemoveDishImageAsync_WhenImageHasOtherAssignments_DeletesOnlyAssignment()
+    {
+        var ownerId = Guid.NewGuid();
+        var menu = CreateMenuWithOneItem(ownerId);
+        var item = menu.Sections[0].Items[0];
+        var dishImage = new DishImage("/images/dish-uploads/menu/photo.jpg", "photo.jpg");
+        var assignment = AttachDishImageAssignment(menu, item, dishImage, 1);
+        var service = CreateService();
+
+        _menuRepository.GetByIdAsync(menu.Id).Returns(menu);
+        _dishImageAssignmentRepository.GetByIdAsync(assignment.Id).Returns(assignment);
+        _dishImageAssignmentRepository.CountByDishImageIdAsync(dishImage.Id).Returns(2);
+
+        await service.RemoveDishImageAsync(menu.Id, assignment.Id, ownerId);
+
+        await _dishImageAssignmentRepository.Received(1).DeleteAsync(assignment.Id);
+        await _dishImageRepository.DidNotReceive().DeleteAsync(dishImage.Id);
+        await _imageStorageService.DidNotReceive().DeleteAsync(dishImage.Url);
+    }
+
+    [Fact]
+    public async Task DeleteSectionAsync_WhenSectionIsMissing_ThrowsNotFoundException()
+    {
+        var service = CreateService();
+        var sectionId = Guid.NewGuid();
+
+        _menuRepository.GetSectionByIdAsync(sectionId).Returns((MenuSection?)null);
+
+        var action = () => service.DeleteSectionAsync(sectionId, Guid.NewGuid());
+
+        await Assert.ThrowsAsync<NotFoundException>(action);
+    }
+
+    [Fact]
+    public async Task DeleteSectionAsync_WhenOwnerDoesNotMatch_ThrowsForbiddenException()
+    {
+        var section = CreateSectionWithItems(Guid.NewGuid());
+        var service = CreateService();
+
+        _menuRepository.GetSectionByIdAsync(section.Id).Returns(section);
+
+        var action = () => service.DeleteSectionAsync(section.Id, Guid.NewGuid());
+
+        await Assert.ThrowsAsync<ForbiddenException>(action);
+    }
+
+    [Fact]
+    public async Task DeleteSectionAsync_WhenSuccessful_DeletesSection()
+    {
+        var ownerId = Guid.NewGuid();
+        var section = CreateSectionWithItems(ownerId);
+        var service = CreateService();
+
+        _menuRepository.GetSectionByIdAsync(section.Id).Returns(section);
+
+        await service.DeleteSectionAsync(section.Id, ownerId);
+
+        await _menuRepository.Received(1).DeleteSectionAsync(section.Id);
+        await _unitOfWork.Received(1).CommitAsync();
+    }
+
     private MenuService CreateService()
     {
         return new MenuService(_unitOfWork, _imageStorageService);
@@ -176,7 +273,7 @@ public sealed class MenuServiceTests
             "Crave Plan",
             "+381601234567",
             "Test restaurant",
-            new Address("Street 1", "Belgrade", "11000", "Street 1, Belgrade"),
+            new Address("Street 1", "Belgrade", "11000"),
             null);
     }
 
@@ -231,6 +328,22 @@ public sealed class MenuServiceTests
         var item = new MenuItem(section.Id, "Burger", null, 10, true, [], [], [], null);
         AttachItem(section, item);
         return menu;
+    }
+
+    private static DishImageAssignment AttachDishImageAssignment(Menu menu, MenuItem item, DishImage dishImage, int order)
+    {
+        var assignment = new DishImageAssignment(menu.Id, item.Id, dishImage.Id, order);
+        SetPrivateProperty(assignment, nameof(DishImageAssignment.Menu), menu);
+        SetPrivateProperty(assignment, nameof(DishImageAssignment.MenuItem), item);
+        SetPrivateProperty(assignment, nameof(DishImageAssignment.DishImage), dishImage);
+
+        var assignments = GetFieldValue<List<DishImageAssignment>>(dishImage, "_assignments");
+        assignments.Add(assignment);
+
+        var menuAssignments = GetFieldValue<List<DishImageAssignment>>(menu, "_dishImageAssignments");
+        menuAssignments.Add(assignment);
+
+        return assignment;
     }
 
     private static void AttachSection(Menu menu, MenuSection section)

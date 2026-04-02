@@ -75,7 +75,7 @@ public sealed class AdminUserService : IAdminUserService
             throw new ConflictException($"User with email '{dto.Email}' already exists.");
         }
 
-        await _userService.UpdateAsync(id, dto.Email, dto.FirstName, dto.LastName);
+        await _userService.UpdateAsync(id, dto.Email, dto.FirstName, dto.LastName, dto.PhoneNumber);
         return await GetByIdAsync(existingUser.Id);
     }
 
@@ -150,6 +150,7 @@ public sealed class AdminUserService : IAdminUserService
         {
             Id = user.Id,
             Email = user.Email,
+            PhoneNumber = user.PhoneNumber,
             FirstName = user.FirstName,
             LastName = user.LastName,
             Roles = user.Roles,
