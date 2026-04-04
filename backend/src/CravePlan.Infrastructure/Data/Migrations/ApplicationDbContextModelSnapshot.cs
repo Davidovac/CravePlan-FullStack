@@ -512,6 +512,10 @@ namespace CravePlan.Infrastructure.Data.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<string>("Announcement")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
                     b.Property<Guid>("RestaurantId")
                         .HasColumnType("uuid");
 
@@ -880,11 +884,13 @@ namespace CravePlan.Infrastructure.Data.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("CravePlan.Domain.Entities.Plan", null)
+                    b.HasOne("CravePlan.Domain.Entities.Plan", "Plan")
                         .WithMany()
                         .HasForeignKey("PlanId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.Navigation("Plan");
                 });
 
             modelBuilder.Entity("CravePlan.Domain.Entities.Restaurant", b =>
@@ -904,11 +910,6 @@ namespace CravePlan.Infrastructure.Data.Migrations
                                 .IsRequired()
                                 .HasColumnType("text")
                                 .HasColumnName("address_city");
-
-                            b1.Property<string>("FormattedAddress")
-                                .IsRequired()
-                                .HasColumnType("text")
-                                .HasColumnName("address_formatted_address");
 
                             b1.Property<string>("PostalCode")
                                 .IsRequired()

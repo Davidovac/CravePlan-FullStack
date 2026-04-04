@@ -18,6 +18,7 @@ public sealed class UnitOfWork : IUnitOfWork, IDisposable
     private ITableRepository? _tables;
     private ITagRepository? _tags;
     private ITagTypeRepository? _tagTypes;
+    private IWorkScheduleRepository? _workSchedules;
 
     public UnitOfWork(ApplicationDbContext dbContext)
     {
@@ -45,6 +46,8 @@ public sealed class UnitOfWork : IUnitOfWork, IDisposable
     public ITagRepository Tags => _tags ??= new TagRepository(_dbContext);
 
     public ITagTypeRepository TagTypes => _tagTypes ??= new TagTypeRepository(_dbContext);
+
+    public IWorkScheduleRepository WorkSchedules => _workSchedules ??= new WorkScheduleRepository(_dbContext);
 
     public async Task CommitAsync()
     {

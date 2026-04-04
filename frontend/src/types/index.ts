@@ -162,6 +162,7 @@ export interface WorkScheduleEntryDto {
 export interface WorkScheduleDto {
   id: string;
   restaurantId: string;
+  announcement: string | null;
   entries: WorkScheduleEntryDto[];
 }
 
@@ -341,6 +342,18 @@ export interface UpdateScheduleEntryDto {
   isDayOff: boolean;
   openTime?: string | null;
   closeTime?: string | null;
+}
+
+export interface UpdateScheduleEntryRequest {
+  entryId: string;
+  isDayOff: boolean;
+  openTime: string | null;
+  closeTime: string | null;
+}
+
+export interface UpdateWorkScheduleDto {
+  announcement: string | null;
+  entries: UpdateScheduleEntryRequest[];
 }
 
 export interface TagTypeDto {

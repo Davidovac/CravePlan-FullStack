@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
 import { useToast } from "@/contexts/ToastContext";
 import { getMyRestaurants } from "@/services/restaurantService";
-import type { ActivePlanDto, RestaurantDetailDto } from "@/types";
+import type { ActivePlanDto, RestaurantDetailDto, WorkScheduleDto } from "@/types";
 import MenusSection from "./MenusSection/MenusSection";
 import RestaurantDetailsSection from "./RestaurantDetailsSection";
+import WorkScheduleSection from "./WorkScheduleSection/WorkScheduleSection";
 import { readManageTabError } from "./manageTabUtils";
 import RestaurantSidebarCard from "./RestaurantSidebarCard";
 import styles from "./ManageTab.module.scss";
@@ -94,6 +95,14 @@ export default function ManageTab({ activePlan }: ManageTabProps) {
     setMode("edit");
   }
 
+  function handleSavedSchedule(savedSchedule: WorkScheduleDto) {
+    setRestaurants((currentRestaurants) => currentRestaurants.map((restaurant) => (
+      restaurant.id === savedSchedule.restaurantId
+        ? { ...restaurant, workSchedule: savedSchedule }
+        : restaurant
+    )));
+  }
+
   return (
     <div className={styles.layout}>
       <aside className={styles.sidebar}>
@@ -158,11 +167,16 @@ export default function ManageTab({ activePlan }: ManageTabProps) {
               />
             </section>
 
-            <section className={`${styles.contentSection} ${styles.placeholderSection}`}>
-              <div className={styles.placeholderHeader}>
+            <section className={`${styles.contentSection} ${styles.workScheduleSection}`}>
+              <div className={styles.sectionHeader}>
                 <p className={styles.eyebrow}>Section 3</p>
-                <h2>Reservations</h2>
+                <h2>Work Schedule</h2>
               </div>
+              <WorkScheduleSection
+                restaurantId={activeRestaurant?.id ?? null}
+                schedule={activeRestaurant?.workSchedule ?? null}
+                onSaved={handleSavedSchedule}
+              />
             </section>
           </>
         )}

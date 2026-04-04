@@ -143,6 +143,7 @@ builder.Services.AddScoped<IOwnerPanelService, OwnerPanelService>();
 builder.Services.AddScoped<IMenuService, MenuService>();
 builder.Services.AddScoped<IRestaurantService, RestaurantService>();
 builder.Services.AddScoped<ITagService, TagService>();
+builder.Services.AddScoped<IWorkScheduleService, WorkScheduleService>();
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 builder.Services.AddScoped<IUserService, IdentityUserService>();
 builder.Services.AddScoped<IEmailService, StubEmailService>();

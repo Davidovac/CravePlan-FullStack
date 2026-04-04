@@ -1,5 +1,6 @@
 using CravePlan.Application.Common;
 using CravePlan.Application.DTOs.Restaurants;
+using CravePlan.Application.DTOs.WorkSchedules;
 using CravePlan.Application.Interfaces;
 using CravePlan.Domain.Exceptions;
 using Microsoft.AspNetCore.Authorization;
@@ -13,11 +14,13 @@ public sealed class RestaurantsController : ControllerBase
 {
     private readonly IOwnerService _ownerService;
     private readonly IRestaurantService _restaurantService;
+    private readonly IWorkScheduleService _workScheduleService;
 
-    public RestaurantsController(IRestaurantService restaurantService, IOwnerService ownerService)
+    public RestaurantsController(IRestaurantService restaurantService, IOwnerService ownerService, IWorkScheduleService workScheduleService)
     {
         _restaurantService = restaurantService;
         _ownerService = ownerService;
+        _workScheduleService = workScheduleService;
     }
 
     [AllowAnonymous]
@@ -191,6 +194,44 @@ public sealed class RestaurantsController : ControllerBase
         }
 
         return await _restaurantService.DeleteAsync(id) ? NoContent() : NotFound();
+    }
+
+    [Authorize(Policy = "OwnerOnly")]
+    [HttpGet("{id:guid}/schedule")]
+    public async Task<ActionResult<WorkScheduleDto>> GetSchedule(Guid id)
+    {
+        var restaurant = await _restaurantService.GetByIdAsync(id);
+        if (restaurant is null)
+        {
+            return NotFound();
+        }
+
+        if (!await CanManageRestaurantAsync(restaurant.OwnerId))
+        {
+            return Forbid();
+        }
+
+        var schedule = await _workScheduleService.GetByRestaurantIdAsync(id);
+        return schedule is null ? NotFound() : Ok(schedule);
+    }
+
+    [Authorize(Policy = "OwnerOnly")]
+    [HttpPut("{id:guid}/schedule")]
+    public async Task<ActionResult<WorkScheduleDto>> UpdateSchedule(Guid id, [FromBody] UpdateWorkScheduleDto dto)
+    {
+        var restaurant = await _restaurantService.GetByIdAsync(id);
+        if (restaurant is null)
+        {
+            return NotFound();
+        }
+
+        if (!await CanManageRestaurantAsync(restaurant.OwnerId))
+        {
+            return Forbid();
+        }
+
+        var updatedSchedule = await _workScheduleService.UpdateAsync(id, dto);
+        return updatedSchedule is null ? NotFound() : Ok(updatedSchedule);
     }
 
     private bool CanAccessOwnerRestaurant(Guid ownerId)

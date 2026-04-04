@@ -30,5 +30,12 @@ public sealed class WorkSchedule
 
     public Restaurant Restaurant { get; private set; } = null!;
 
+    public string? Announcement { get; private set; }
+
     public IReadOnlyList<WorkScheduleEntry> Entries => _entries;
+
+    public void UpdateAnnouncement(string? value)
+    {
+        Announcement = value;
+    }
 }

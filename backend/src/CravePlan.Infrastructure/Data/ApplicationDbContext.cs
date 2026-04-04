@@ -129,6 +129,8 @@ public sealed class ApplicationDbContext : IdentityDbContext<ApplicationUser>
         builder.Entity<WorkSchedule>(entity =>
         {
             entity.HasKey(workSchedule => workSchedule.Id);
+            entity.Property(workSchedule => workSchedule.Announcement)
+                .HasMaxLength(500);
             entity.HasIndex(workSchedule => workSchedule.RestaurantId).IsUnique();
             entity.HasOne(workSchedule => workSchedule.Restaurant)
                 .WithOne(restaurant => restaurant.WorkSchedule)

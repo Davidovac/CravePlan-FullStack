@@ -13,6 +13,7 @@ public interface IUnitOfWork
     IMenuRepository Menus { get; }
     ITagRepository Tags { get; }
     ITagTypeRepository TagTypes { get; }
+    IWorkScheduleRepository WorkSchedules { get; }
 
     Task CommitAsync();
 }

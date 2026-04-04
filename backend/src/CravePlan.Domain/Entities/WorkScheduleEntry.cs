@@ -14,13 +14,14 @@ public sealed class WorkScheduleEntry
         }
 
         ValidateTimes(isDayOff, openTime, closeTime);
+        var normalizedTimes = NormalizeTimes(isDayOff, openTime, closeTime);
 
         Id = Guid.NewGuid();
         WorkScheduleId = workScheduleId;
         DayOfWeek = dayOfWeek;
         IsDayOff = isDayOff;
-        OpenTime = openTime;
-        CloseTime = closeTime;
+        OpenTime = normalizedTimes.OpenTime;
+        CloseTime = normalizedTimes.CloseTime;
     }
 
     public Guid Id { get; private set; }
@@ -40,10 +41,16 @@ public sealed class WorkScheduleEntry
     public void Update(bool isDayOff, TimeOnly? openTime, TimeOnly? closeTime)
     {
         ValidateTimes(isDayOff, openTime, closeTime);
+        var normalizedTimes = NormalizeTimes(isDayOff, openTime, closeTime);
 
         IsDayOff = isDayOff;
-        OpenTime = openTime;
-        CloseTime = closeTime;
+        OpenTime = normalizedTimes.OpenTime;
+        CloseTime = normalizedTimes.CloseTime;
+    }
+
+    private static (TimeOnly? OpenTime, TimeOnly? CloseTime) NormalizeTimes(bool isDayOff, TimeOnly? openTime, TimeOnly? closeTime)
+    {
+        return isDayOff ? (null, null) : (openTime, closeTime);
     }
 
     private static void ValidateTimes(bool isDayOff, TimeOnly? openTime, TimeOnly? closeTime)
