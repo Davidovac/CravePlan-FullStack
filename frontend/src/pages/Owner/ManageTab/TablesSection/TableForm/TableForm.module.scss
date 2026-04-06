@@ -1,0 +1,140 @@
+.form {
+  display: grid;
+  gap: 1.25rem;
+  height: 100%;
+  padding: 1.1rem;
+}
+
+.header {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.kicker {
+  margin: 0;
+  font-size: 0.73rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(15, 23, 42, 0.52);
+}
+
+.title,
+.description {
+  margin: 0;
+}
+
+.title {
+  color: $color-primary;
+}
+
+.description {
+  color: rgba(15, 23, 42, 0.68);
+  max-width: 34rem;
+  line-height: 1.5;
+}
+
+.fields {
+  display: grid;
+  gap: 1rem;
+}
+
+.field,
+.checkboxCard {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.label {
+  color: color-mix(in srgb, $color-primary 68%, $color-text);
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+.input,
+.select {
+  min-height: 3rem;
+  width: 100%;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  border-radius: 1rem;
+  padding: 0 0.95rem;
+  background: rgba(255, 255, 255, 0.94);
+  color: rgba(15, 23, 42, 0.92);
+}
+
+.input:disabled,
+.select:disabled {
+  opacity: 0.58;
+  cursor: not-allowed;
+  background: color-mix(in srgb, $color-background 78%, white);
+}
+
+.checkboxField {
+  display: grid;
+}
+
+.checkboxCard {
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  border-radius: 1.1rem;
+  padding: 0.95rem 1rem;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.88), rgba(244, 241, 238, 0.94));
+}
+
+.checkboxCopy {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.meta {
+  color: rgba(15, 23, 42, 0.62);
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+
+.checkbox {
+  width: 1.15rem;
+  height: 1.15rem;
+  accent-color: $color-primary;
+}
+
+.timeGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.errorText {
+  color: $color-danger;
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
+.footer {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: auto;
+}
+
+.saveButton {
+  min-height: 2.5rem;
+  min-width: 7.5rem;
+  border: 0;
+  border-radius: 1rem;
+  background: $color-primary;
+  color: white;
+  cursor: pointer;
+  padding: 0 1.1rem;
+}
+
+.saveButton:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+@media (max-width: 720px) {
+  .timeGrid {
+    grid-template-columns: 1fr;
+  }
+}

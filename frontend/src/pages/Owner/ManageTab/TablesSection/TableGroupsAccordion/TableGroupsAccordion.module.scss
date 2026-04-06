@@ -1,0 +1,83 @@
+.accordion {
+  display: grid;
+  gap: 0.85rem;
+  align-content: start;
+}
+
+.groupContainer {
+  overflow: hidden;
+  border-radius: calc($radius-card - 0.5rem);
+  border-top-left-radius: $radius-card;
+  background: linear-gradient(135deg, color-mix(in srgb, $color-table-group-bg 92%, white), color-mix(in srgb, $color-table-group-bg 68%, rgba(255, 255, 255, 0.45)));
+  box-shadow: $shadow-card;
+}
+
+.groupHeader {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.1rem;
+  border: 0;
+  background: transparent;
+  color: white;
+  cursor: pointer;
+  text-align: left;
+}
+
+.groupLabel {
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.chevron {
+  font-size: 1.3rem;
+  line-height: 1;
+  transition: transform 180ms ease-in-out;
+}
+
+.chevronOpen {
+  transform: rotate(180deg);
+}
+
+.groupContent {
+  overflow: hidden;
+  max-height: 0;
+  transition: max-height 280ms ease-in-out;
+}
+
+.groupContentExpanded {
+  max-height: 2000px;
+}
+
+.groupCards {
+  display: grid;
+  gap: 0.85rem;
+  padding: 0 1rem 1rem;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.18));
+}
+
+.emptyState {
+  min-height: 100%;
+  display: grid;
+  place-items: center;
+  gap: 0.45rem;
+  padding: 1.5rem;
+  text-align: center;
+}
+
+.emptyState h3,
+.emptyState p {
+  margin: 0;
+}
+
+.emptyState h3 {
+  color: $color-primary;
+}
+
+.emptyState p {
+  color: rgba(15, 23, 42, 0.68);
+  max-width: 22rem;
+}

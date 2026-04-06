@@ -1,6 +1,6 @@
 ﻿# restaurant-booking Development Guidelines
 
-Auto-generated from all feature plans. Last updated: 2026-04-03
+Auto-generated from all feature plans. Last updated: 2026-04-04
 
 ## Active Technologies
 - TypeScript 5 / React 19 (frontend only — no backend changes) + Sass/SCSS (already present); no new packages (003-fix-ui-layout-bugs)
@@ -17,6 +17,7 @@ Auto-generated from all feature plans. Last updated: 2026-04-03
 - C# 13 / .NET 9 (backend); React 19 + TypeScript (frontend) + ASP.NET Core Identity, EF Core 9, Npgsql, AutoMapper, xUnit + NSubstitute (backend); React, SCSS, React Router v7 (frontend) (010-owner-panel-plans-tags)
 - PostgreSQL (primary); MongoDB integration path kept open (Constitution V) (010-owner-panel-plans-tags)
 - C# / .NET 9 (LTS) backend; React 18 (TypeScript) frontend + ASP.NET Core, EF Core, AutoMapper, xUnit, NSubstitute (backend); React, SCSS, Axios (frontend) (013-panel-fixes-error-handling)
+- C# / .NET 9 (LTS) backend; React 18 (TypeScript) frontend + ASP.NET Core, Entity Framework Core, AutoMapper, xUnit, NSubstitute (backend); React, SCSS, Axios (frontend) (015-owner-panel-tables)
 
 - C# / .NET (latest LTS) — backend scaffold only; TypeScript 5 / React 19 — frontend SPA + ASP.NET Core (backend scaffold); React, React Router v7 (Data Mode), Sass/SCSS (frontend) (002-header-home-search)
 
@@ -37,9 +38,9 @@ npm test; npm run lint
 C# / .NET (latest LTS) — backend scaffold only; TypeScript 5 / React 19 — frontend SPA: Follow standard conventions
 
 ## Recent Changes
+- 015-owner-panel-tables: Added C# / .NET 9 (LTS) backend; React 18 (TypeScript) frontend + ASP.NET Core, Entity Framework Core, AutoMapper, xUnit, NSubstitute (backend); React, SCSS, Axios (frontend)
 - 014-work-schedule-ui: Added C# / .NET (latest LTS) for backend; React (latest stable) for frontend + ASP.NET Core, Entity Framework Core, xUnit (backend); React, SCSS (frontend)
 - 013-panel-fixes-error-handling: Added C# / .NET 9 (LTS) backend; React 18 (TypeScript) frontend + ASP.NET Core, EF Core, AutoMapper, xUnit, NSubstitute (backend); React, SCSS, Axios (frontend)
-- 012-owner-menus-dashboard: Added C# / .NET (latest LTS) for backend; React (latest stable) for frontend + ASP.NET Core, Entity Framework Core, xUnit (backend); React, SCSS (frontend)
 
 
 <!-- MANUAL ADDITIONS START -->

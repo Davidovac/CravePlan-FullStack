@@ -114,9 +114,11 @@ public sealed class WorkScheduleControllerTests
         {
             services.RemoveAll<IRestaurantService>();
             services.RemoveAll<IOwnerService>();
+            services.RemoveAll<ITableService>();
             services.RemoveAll<IWorkScheduleService>();
             services.AddSingleton(restaurantService);
             services.AddSingleton(ownerService);
+            services.AddSingleton(Substitute.For<ITableService>());
             services.AddSingleton(workScheduleService);
             services.AddAuthentication(TestAuthHandler.SchemeName)
                 .AddScheme<AuthenticationSchemeOptions, TestAuthHandler>(TestAuthHandler.SchemeName, _ => { });

@@ -1,0 +1,62 @@
+.card {
+  width: 100%;
+  display: grid;
+  gap: 0.65rem;
+  border: 0;
+  border-radius: calc($radius-card - 0.35rem);
+  background: $color-surface;
+  box-shadow: $shadow-card;
+  padding: 0.95rem 1rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.card:hover {
+  transform: translateY(-1px);
+}
+
+.row,
+.badgeRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.metricLabel {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(15, 23, 42, 0.5);
+}
+
+.metricValue {
+  color: $color-primary;
+  font-size: 1rem;
+}
+
+.metricText {
+  color: rgba(15, 23, 42, 0.82);
+  font-weight: 600;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2rem;
+  padding: 0 0.8rem;
+  border-radius: $radius-pill;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.badgeSmoking {
+  background: rgba($color-danger, 0.12);
+  color: $color-danger;
+}
+
+.badgeFresh {
+  background: rgba($color-accent, 0.16);
+  color: color-mix(in srgb, $color-accent 80%, black);
+}

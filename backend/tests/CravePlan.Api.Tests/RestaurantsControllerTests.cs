@@ -490,8 +490,12 @@ public sealed class RestaurantsControllerTests
         {
             services.RemoveAll<IRestaurantService>();
             services.RemoveAll<IOwnerService>();
+            services.RemoveAll<ITableService>();
+            services.RemoveAll<IWorkScheduleService>();
             services.AddSingleton(restaurantService);
             services.AddSingleton(ownerService);
+            services.AddSingleton(Substitute.For<ITableService>());
+            services.AddSingleton(Substitute.For<IWorkScheduleService>());
             services.AddAuthentication(TestAuthHandler.SchemeName)
                 .AddScheme<AuthenticationSchemeOptions, TestAuthHandler>(TestAuthHandler.SchemeName, _ => { });
             services.PostConfigure<AuthenticationOptions>(options =>

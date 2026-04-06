@@ -1,5 +1,6 @@
 using AutoMapper;
 using CravePlan.Application.DTOs.Restaurants;
+using CravePlan.Application.DTOs.Tables;
 using CravePlan.Application.DTOs.WorkSchedules;
 using CravePlan.Domain.Entities;
 using NetTopologySuite.Geometries;
@@ -25,6 +26,15 @@ public sealed class RestaurantMappingProfile : Profile
             .ForMember(destination => destination.TagTypeId, options => options.MapFrom(source => source.Tag != null ? source.Tag.TagTypeId : source.CustomTagTypeId!.Value))
             .ForMember(destination => destination.TagTypeName, options => options.MapFrom(source => source.Tag != null ? source.Tag.TagType.Name : source.CustomTagType!.Name))
             .ForMember(destination => destination.CustomValue, options => options.MapFrom(source => source.CustomValue));
+
+        CreateMap<Table, TableDto>()
+            .ForMember(destination => destination.PlacedAt, options => options.MapFrom(source => (int)source.PlacedAt))
+            .ForMember(destination => destination.ReservableFrom, options => options.MapFrom(source => source.ReservableFrom.HasValue
+                ? source.ReservableFrom.Value.ToString("HH:mm:ss")
+                : null))
+            .ForMember(destination => destination.ReservableTo, options => options.MapFrom(source => source.ReservableTo.HasValue
+                ? source.ReservableTo.Value.ToString("HH:mm:ss")
+                : null));
 
         CreateMap<WorkSchedule, WorkScheduleDto>();
 

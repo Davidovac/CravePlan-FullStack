@@ -4,6 +4,7 @@ import { getMyRestaurants } from "@/services/restaurantService";
 import type { ActivePlanDto, RestaurantDetailDto, WorkScheduleDto } from "@/types";
 import MenusSection from "./MenusSection/MenusSection";
 import RestaurantDetailsSection from "./RestaurantDetailsSection";
+import TablesSection from "./TablesSection/TablesSection";
 import WorkScheduleSection from "./WorkScheduleSection/WorkScheduleSection";
 import { readManageTabError } from "./manageTabUtils";
 import RestaurantSidebarCard from "./RestaurantSidebarCard";
@@ -177,6 +178,14 @@ export default function ManageTab({ activePlan }: ManageTabProps) {
                 schedule={activeRestaurant?.workSchedule ?? null}
                 onSaved={handleSavedSchedule}
               />
+            </section>
+
+            <section className={`${styles.contentSection} ${styles.tablesSection}`}>
+              <div className={styles.sectionHeader}>
+                <p className={styles.eyebrow}>Section 4</p>
+                <h2>Tables</h2>
+              </div>
+              <TablesSection restaurantId={activeRestaurant?.id ?? null} />
             </section>
           </>
         )}

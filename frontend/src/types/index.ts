@@ -233,6 +233,30 @@ export interface TableDto {
   reservableTo: string | null;
 }
 
+export interface TableBatch {
+  placement: number;
+  tableIds: string[];
+  tableCount: number;
+  maxGuests: number;
+  minGuests: number | null;
+  smokingArea: boolean;
+  reservableFrom: string | null;
+  reservableTo: string | null;
+  isRegularTimes: boolean;
+}
+
+export interface SaveTableBatchRequest {
+  batchIds: string[] | null;
+  tableCount: number;
+  placedAt: number;
+  maxGuests: number;
+  minGuests: number | null;
+  smokingArea: boolean;
+  isRegularTimes: boolean;
+  reservableFrom: string | null;
+  reservableTo: string | null;
+}
+
 export interface CreateTableDto {
   maxGuests: number;
   minGuests?: number | null;

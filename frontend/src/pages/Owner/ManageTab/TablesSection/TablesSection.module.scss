@@ -1,0 +1,61 @@
+.container {
+  display: flex;
+  gap: 1rem;
+  align-items: stretch;
+}
+
+.leftPanel,
+.rightPanel,
+.statePanel {
+  min-height: 32rem;
+  border: 1px solid color-mix(in srgb, $color-primary 12%, transparent);
+  border-radius: calc($radius-card - 0.125rem);
+  background: color-mix(in srgb, $color-surface 94%, white);
+  box-shadow: $shadow-soft;
+}
+
+.leftPanel {
+  flex: 1.05 1 0;
+  min-width: 0;
+}
+
+.rightPanel {
+  flex: 0.95 1 0;
+  min-width: 0;
+  padding: 1rem;
+}
+
+.statePanel {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 0.5rem;
+  text-align: center;
+  padding: 1.5rem;
+}
+
+.statePanel h3,
+.statePanel p {
+  margin: 0;
+}
+
+.statePanel h3 {
+  color: $color-primary;
+}
+
+.statePanel p {
+  color: rgba(15, 23, 42, 0.66);
+  max-width: 24rem;
+}
+
+@media (max-width: 1080px) {
+  .container {
+    flex-direction: column;
+  }
+
+  .leftPanel,
+  .rightPanel,
+  .statePanel {
+    min-height: 0;
+  }
+}

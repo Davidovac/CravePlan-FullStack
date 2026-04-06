@@ -1,5 +1,6 @@
 using CravePlan.Application.Common;
 using CravePlan.Application.DTOs.Restaurants;
+using CravePlan.Application.DTOs.Tables;
 using CravePlan.Application.DTOs.WorkSchedules;
 using CravePlan.Application.Interfaces;
 using CravePlan.Domain.Exceptions;
@@ -14,13 +15,19 @@ public sealed class RestaurantsController : ControllerBase
 {
     private readonly IOwnerService _ownerService;
     private readonly IRestaurantService _restaurantService;
+    private readonly ITableService _tableService;
     private readonly IWorkScheduleService _workScheduleService;
 
-    public RestaurantsController(IRestaurantService restaurantService, IOwnerService ownerService, IWorkScheduleService workScheduleService)
+    public RestaurantsController(
+        IRestaurantService restaurantService,
+        IOwnerService ownerService,
+        IWorkScheduleService workScheduleService,
+        ITableService tableService)
     {
         _restaurantService = restaurantService;
         _ownerService = ownerService;
         _workScheduleService = workScheduleService;
+        _tableService = tableService;
     }
 
     [AllowAnonymous]
@@ -194,6 +201,42 @@ public sealed class RestaurantsController : ControllerBase
         }
 
         return await _restaurantService.DeleteAsync(id) ? NoContent() : NotFound();
+    }
+
+    [Authorize(Policy = "OwnerOnly")]
+    [HttpGet("{id:guid}/tables")]
+    public async Task<ActionResult<IReadOnlyList<TableDto>>> GetTables(Guid id)
+    {
+        var restaurant = await _restaurantService.GetByIdAsync(id);
+        if (restaurant is null)
+        {
+            return NotFound();
+        }
+
+        if (!await CanManageRestaurantAsync(restaurant.OwnerId))
+        {
+            return Forbid();
+        }
+
+        return Ok(await _tableService.GetByRestaurantIdAsync(id));
+    }
+
+    [Authorize(Policy = "OwnerOnly")]
+    [HttpPut("{id:guid}/tables")]
+    public async Task<ActionResult<IReadOnlyList<TableDto>>> SaveTables(Guid id, [FromBody] UpdateTableBatchDto dto)
+    {
+        var restaurant = await _restaurantService.GetByIdAsync(id);
+        if (restaurant is null)
+        {
+            return NotFound();
+        }
+
+        if (!await CanManageRestaurantAsync(restaurant.OwnerId))
+        {
+            return Forbid();
+        }
+
+        return Ok(await _tableService.SaveBatchAsync(id, dto));
     }
 
     [Authorize(Policy = "OwnerOnly")]

@@ -1,21 +1,14 @@
 import { apiClient } from "@/services/axiosConfig";
-import type { CreateTableDto, TableDto, UpdateTableDto } from "@/types";
+import type { SaveTableBatchRequest, TableDto } from "@/types";
 
-export async function getTablesByRestaurant(restaurantId: string) {
-  const response = await apiClient.get<TableDto[]>(`/restaurants/${restaurantId}/tables`);
+const buildTablesUrl = (restaurantId: string) => `/restaurants/${restaurantId}/tables`;
+
+export async function getTables(restaurantId: string) {
+  const response = await apiClient.get<TableDto[]>(buildTablesUrl(restaurantId));
   return response.data;
 }
 
-export async function createTable(restaurantId: string, dto: CreateTableDto) {
-  const response = await apiClient.post<TableDto>(`/restaurants/${restaurantId}/tables`, dto);
+export async function saveTables(restaurantId: string, dto: SaveTableBatchRequest) {
+  const response = await apiClient.put<TableDto[]>(buildTablesUrl(restaurantId), dto);
   return response.data;
-}
-
-export async function updateTable(restaurantId: string, tableId: string, dto: UpdateTableDto) {
-  const response = await apiClient.put<TableDto>(`/restaurants/${restaurantId}/tables/${tableId}`, dto);
-  return response.data;
-}
-
-export async function deleteTable(restaurantId: string, tableId: string) {
-  await apiClient.delete(`/restaurants/${restaurantId}/tables/${tableId}`);
 }
