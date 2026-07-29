@@ -1,5 +1,5 @@
 Since it's not a team project, doing PR's and merging feels too much with daily pushes.
-To see newest project state check newest branch.
+To see newest project state check newest branch(with highest number).
 Main branch will function as main when every key workflow is implemented.
 
 Currently done:
